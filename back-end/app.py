@@ -1,8 +1,9 @@
 from flask import Flask
 from flask_cors import CORS
 from config import Config
-from werkzeug.security import generate_password_hash,check_password_hash
-from models import db,Users,Treks,TrekRoutes,Notifications,Bookings,AssignedTreks
+from werkzeug.security import generate_password_hash
+from flask_jwt_extended import JWTManager
+from models import db,Users
 
 
 app = Flask(__name__)
@@ -10,9 +11,12 @@ app.config.from_object(Config)
 
 db.init_app(app)
 CORS(app)
+jwt = JWTManager(app)
 
 
 from admin_api import *
+from staff_api import *
+from trekker_api import *
 
 
 if __name__ == "__main__":
