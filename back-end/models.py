@@ -41,6 +41,7 @@ class TrekRoutes(db.Model):
     total_kms = db.Column(db.Float, nullable=False)
     description = db.Column(db.String, nullable=False)
     difficulty  = db.Column(db.Enum("easy","moderate","hard"), nullable=False)
+    status = db.Column(db.Enum("active","inactive"),default="active")
 
     trek = db.relationship("Treks",backref="route",lazy=True)
 

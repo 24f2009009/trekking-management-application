@@ -12,8 +12,8 @@
 
 <script setup>
     import {ref} from "vue";
-    import TrekkerDash from "@/components/TrekkerDash.vue";
-    import TrekkerLoginRegister from "@/components/TrekkerLoginRegister.vue";
+    import TrekkerDash from "@/components/trekker/TrekkerDash.vue";
+    import TrekkerLoginRegister from "@/components/trekker/TrekkerLoginRegister.vue";
 
     const isLoggedIn = ref(false);
 

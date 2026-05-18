@@ -12,8 +12,8 @@
 
 <script setup>
     import {ref} from "vue";
-    import AdminDash from '@/components/AdminDash.vue';
-    import AdminLogin from '@/components/AdminLogin.vue';
+    import AdminDash from "@/components/admin/AdminDash.vue";
+    import AdminLogin from '@/components/admin/AdminLogin.vue';
 
     const isLoggedIn = ref(false);
 
