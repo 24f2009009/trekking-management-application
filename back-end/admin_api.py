@@ -201,3 +201,120 @@ def update_trek_route():
     return jsonify({
         "message":"trek route updated with success"
     }),200
+
+
+@app.route("/api/admin/assign-treks",methods=["POST"])
+@jwt_required()
+def assign_treks():
+    if get_jwt().get("role") != "admin":
+        return jsonify({
+            "message":"admin role required"
+        }),403
+    
+    data = request.get_json()
+    
+    assign_trek = AssignedTreks.query.filter_by(staff_id=int(data.get("staff_id")),
+                                                route_id=int(data.get("route_id"))).first()
+    if assign_trek:
+        return jsonify({
+            "message":"trek already assigned to the staff"
+        }),409
+
+    staff = Users.query.filter_by(id=int(data.get("staff_id")),
+                                  role="staff").first()
+    if not staff:
+        return jsonify({
+            "message":"staff not found"
+        }),404
+
+    assign_trek = AssignedTreks(
+        staff_id = int(data.get("staff_id")),
+        route_id = int(data.get("route_id"))
+    )
+
+    staff.active_assignments += 1
+
+    notif = Notifications(
+        recipient_id = int(get_jwt_identity()),
+        notif_type = "TREK_ASSIGNED",
+        message="trek was assigned succesfully"
+    )
+
+    try:
+        db.session.add(assign_trek)
+        db.session.add(notif)
+        db.session.commit()
+    except:
+        db.session.rollback()
+    
+    return jsonify({
+        "message":"trek assigned with success to staff"
+    }),201
+    
+
+@app.route("/api/admin/trek-routes",methods=["GET"])
+@jwt_required()
+def get_all_trek_routes():
+    if get_jwt().get("role") != "admin":
+        return jsonify({
+            "message":"admin role required"
+        }),403
+
+    trek_routes = TrekRoutes.query.filter_by(status="active").all()
+    if len(trek_routes) == 0:
+        return jsonify({
+            "message":"no trek found"
+        }),404
+    
+    data = []
+    for trek_route in trek_routes:
+        assigned_treks = AssignedTreks.query.filter_by(route_id=trek_route.id).all()
+        data.append({
+            "route_id":trek_route.id,
+            "name":trek_route.name,
+            "location":trek_route.location,
+            "total_days":trek_route.total_days,
+            "total_kms":trek_route.total_kms,
+            "description":trek_route.description,
+            "difficulty":trek_route.difficulty,
+            "typical_staff_required":trek_route.typical_staff_required,
+            "assigned_to":len(assigned_treks)
+        })
+    
+    return jsonify({
+        "message":"trek routes fetched with success",
+        "data":data
+    }),200
+
+
+@app.route("/api/admin/staff",methods=["GET"])
+@jwt_required()
+def get_all_staff_members():
+    if get_jwt().get("role") != "admin":
+        return jsonify({
+            "message":"admin role required"
+        }),403
+
+    staff_members = Users.query.filter_by(status="active",role="staff").all()
+    if len(staff_members) == 0:
+        return jsonify({
+            "message":"no staff found"
+        }),404
+    
+    data = []
+
+    for staff_member in staff_members:
+        data.append({
+            "staff_id":staff_member.id,
+            "name":staff_member.id,
+            "email":staff_member.email,
+            "phone":staff_member.phone,
+            "active_assignments":staff_member.active_assignments
+        })
+
+    return jsonify({
+        "message":"staff details fetched with success",
+        "data":data
+    }),200
+
+

@@ -12,9 +12,25 @@ class Users(db.Model):
     email = db.Column(db.String, unique=True, nullable=False)
     phone = db.Column(db.String, unique=True, nullable=False)
     password = db.Column(db.String, nullable=False)
+    active_assignments = db.Column(db.Integer, nullable=False, default=0)
     created_at = db.Column(db.DateTime, nullable=False, default=lambda: datetime.now(UTC))
     status = db.Column(db.Enum("active","inactive","blacklisted"), default="active")
     role = db.Column(db.Enum("trekker","admin","staff"),nullable=False)
+
+
+class TrekRoutes(db.Model):
+    __tablename__ = "trekroutes"
+    id = db.Column(db.Integer, primary_key=True)
+    name = db.Column(db.String, nullable=False, unique=True)
+    location = db.Column(db.String, nullable=False)
+    total_days = db.Column(db.Integer, nullable=False)
+    total_kms = db.Column(db.Float, nullable=False)
+    description = db.Column(db.String, nullable=False)
+    difficulty  = db.Column(db.Enum("easy","moderate","hard"), nullable=False)
+    typical_staff_required = db.Column(db.Integer, nullable=False, default=1)
+    status = db.Column(db.Enum("active","inactive"),default="active")
+
+    treks = db.relationship("Treks",backref="route",lazy=True)
 
 
 class Treks(db.Model):
@@ -32,27 +48,14 @@ class Treks(db.Model):
     creator = db.relationship("Users", foreign_keys=[created_by], backref="created_treks")
 
 
-class TrekRoutes(db.Model):
-    __tablename__ = "trekroutes"
-    id = db.Column(db.Integer, primary_key=True)
-    name = db.Column(db.String, nullable=False, unique=True)
-    location = db.Column(db.String, nullable=False)
-    total_days = db.Column(db.Integer, nullable=False)
-    total_kms = db.Column(db.Float, nullable=False)
-    description = db.Column(db.String, nullable=False)
-    difficulty  = db.Column(db.Enum("easy","moderate","hard"), nullable=False)
-    status = db.Column(db.Enum("active","inactive"),default="active")
-
-    trek = db.relationship("Treks",backref="route",lazy=True)
-
 class AssignedTreks(db.Model):
     __tablename__ = "assignedtreks"
     id = db.Column(db.Integer, primary_key=True)
     staff_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False)
-    trek_id = db.Column(db.Integer, db.ForeignKey("treks.id"), nullable=False)
+    route_id = db.Column(db.Integer, db.ForeignKey("trekroutes.id"), nullable=False)
     assigned_at = db.Column(db.DateTime, nullable=False, default=lambda: datetime.now(UTC))
 
-    trek = db.relationship("Treks",backref="assignedtreks",lazy=True)
+    route = db.relationship("TrekRoutes",backref="assignedtreks",lazy=True)
     staff = db.relationship("Users",backref="assignedtreks",lazy=True)
 
 class Bookings(db.Model):
