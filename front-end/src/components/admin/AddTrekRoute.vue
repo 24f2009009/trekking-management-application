@@ -11,8 +11,8 @@
                 <input type="text" name="location" v-model="form.location" required>
             </div>
             <div>
-                <label for="total_days">Total Days</label>
-                <input type="number" name="total_days" v-model.number="form.total_days" required>
+                <label for="total_hours">Total Hours</label>
+                <input type="number" name="total_hours" v-model.number="form.total_hours" required>
             </div>
             <div>
                 <label for="total_kms">Total Kms</label>
@@ -45,7 +45,7 @@
     let form = ref({
         name:"",
         location:"",
-        total_days:null,
+        total_hours:null,
         total_kms:null,
         description:"",
         difficulty:""

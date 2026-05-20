@@ -1,6 +1,6 @@
 <template>
     <div>
-        <h2>Staff Members</h2>
+        <h2>Staff Members(for route with id={{route_id}})</h2>
         <table>
             <thead>
                 <tr>
@@ -29,6 +29,10 @@
 <script setup>
     import { ref,onMounted } from 'vue';
     import axios from 'axios';
+
+    defineProps({
+        route_id: Number
+    })
 
     let staffs = ref([]);
 

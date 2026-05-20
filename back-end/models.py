@@ -23,7 +23,7 @@ class TrekRoutes(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     name = db.Column(db.String, nullable=False, unique=True)
     location = db.Column(db.String, nullable=False)
-    total_days = db.Column(db.Integer, nullable=False)
+    total_hours = db.Column(db.Float, nullable=False)
     total_kms = db.Column(db.Float, nullable=False)
     description = db.Column(db.String, nullable=False)
     difficulty  = db.Column(db.Enum("easy","moderate","hard"), nullable=False)

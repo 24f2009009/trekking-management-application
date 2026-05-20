@@ -7,7 +7,7 @@
                     <th>Route Id</th>
                     <th>Name</th>
                     <th>Location</th>
-                    <th>Total Days</th>
+                    <th>Total Hours</th>
                     <th>Total Kms</th>
                     <th>Description</th>
                     <th>Difficulty</th>
@@ -21,7 +21,7 @@
                     <td>{{route.route_id}}</td>
                     <td>{{route.name}}</td>
                     <td>{{route.location}}</td>
-                    <td>{{route.total_days}}</td>
+                    <td>{{route.total_hours}}</td>
                     <td>{{route.total_kms}}</td>
                     <td>{{route.description}}</td>
                     <td>{{route.difficulty}}</td>
@@ -33,7 +33,7 @@
         </table>
         <br>
         <div v-if="showStaffs">
-            <AssignStaff @staff-selected="assignStaff"></AssignStaff>
+            <AssignStaff @staff-selected="assignStaff" :route_id="form.route_id"></AssignStaff>
         </div>
     </div>
 </template>

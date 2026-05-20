@@ -138,7 +138,7 @@ def add_trek_route():
     trek_route = TrekRoutes(
         name = data.get("name"),
         location = data.get("location"),
-        total_days = data.get("total_days"),
+        total_hours = data.get("total_hours"),
         total_kms = data.get("total_kms"),
         description = data.get("description"),
         difficulty = data.get("difficulty"),
@@ -177,8 +177,8 @@ def update_trek_route():
     if data.get("location").strip():
         trek_route.location = data.get("location")
     
-    if data.get("total_days"):
-        trek_route.total_days = data.get("total_days")
+    if data.get("total_hours"):
+        trek_route.total_hours = data.get("total_hours")
     
     if data.get("total_kms"):
         trek_route.total_kms = data.get("total_kms")
@@ -273,7 +273,7 @@ def get_all_trek_routes():
             "route_id":trek_route.id,
             "name":trek_route.name,
             "location":trek_route.location,
-            "total_days":trek_route.total_days,
+            "total_hours":trek_route.total_hours,
             "total_kms":trek_route.total_kms,
             "description":trek_route.description,
             "difficulty":trek_route.difficulty,
@@ -318,3 +318,103 @@ def get_all_staff_members():
     }),200
 
 
+
+@app.route("/api/admin/treks/<status>",methods=["GET"])
+@jwt_required()
+def get_all_treks_by_status(status):
+    if get_jwt().get("role") != "admin":
+        return jsonify({
+            "message":"admin role required"
+        }),403
+
+
+    if status == "all":
+        treks = Treks.query.all()
+    
+    elif status == "pending":
+        treks = Treks.query.filter_by(status="pending").all()
+    
+    elif status == "approved":
+        treks = Treks.query.filter_by(status="approved").all()
+    
+    elif status == "opened":
+        treks = Treks.query.filter_by(status="opened").all()
+    
+    elif status == "closed":
+        treks = Treks.query.filter_by(status="closed").all()
+    
+    elif status == "completed":
+        treks = Treks.query.filter_by(status="completed").all()
+    
+    else:
+        return jsonify({
+            "message":"invalid status provided"
+        }),400
+
+
+    if not treks:
+        return jsonify({
+            "message":"no trek found"
+        }),404
+
+
+    data = []
+    for trek in treks:
+        route = trek.route
+        creator = trek.creator
+        data.append({
+            "trek_id":trek.id,
+            "name":route.name,
+            "location":route.location,
+            "total_hours":route.total_hours,
+            "difficulty":route.difficulty,
+            "max_slots":trek.max_slots,
+            "total_cost":trek.total_cost,
+            "creator_name":creator.name,
+            "creator_email":creator.email,
+            "creator_phone":creator.phone
+        })
+
+    return jsonify({
+        "message":"treks fetched with success",
+        "data":data
+    }),200
+
+
+@app.route("/api/admin/treks",methods=["PATCH"])
+@jwt_required()
+def make_edit_to_the_trek():
+    if get_jwt().get("role") != "admin":
+        return jsonify({
+            "message":"admin role required"
+        }),403
+    
+    data = request.get_json()
+
+    trek = Treks.query.filter_by(id=int(data.get("trek_id"))).first()
+    if not trek:
+        return jsonify({
+            "message":"trek not found"
+        }),404
+    
+    if data.get("max_slots"):
+        trek.max_slots = int(data.get("max_slots"))
+    
+    if data.get("total_cost"):
+        trek.total_cost = float(data.get("total_cost"))
+    
+    if not data.get("status"):
+        return jsonify({
+            "message":"status is required"
+        }),400
+
+    trek.status = data.get("status")
+
+    try:
+        db.session.commit()
+    except:
+        db.session.rollback()
+
+    return jsonify({
+        "message":"made edits to the trek with success"
+    }),200
