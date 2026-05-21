@@ -109,3 +109,103 @@ def trekker_login():
         return jsonify({
             "message":"both email and password are required"
         }),400
+
+
+@app.route("/api/trekker/trek-routes")
+@jwt_required()
+def get_all_available_routes():
+    if get_jwt().get("role") != "trekker":
+        return jsonify({
+            "message":"trekker role required"
+        }),403
+    
+
+    routes = TrekRoutes.query.filter_by(status="active").all()
+    if len(routes) == 0:
+        return jsonify({
+            "message":"no treks found"
+        }),404
+
+    data = []
+    for route in routes:
+        data.append({
+            "route_id":route.id,
+            "name":route.name,
+            "location":route.location,
+            "total_hours":route.total_hours,
+            "total_kms":route.total_kms,
+            "description":route.description,
+            "difficulty":route.difficulty,
+        })
+    
+    return jsonify({
+        "message":"treks fetched with success",
+        "data":data
+    })
+
+
+@app.route("/api/trekker/treks/<int:id>",methods=["GET"])
+@jwt_required()
+def get_all_available_treks(id):
+    if get_jwt().get("role") != "trekker":
+        return jsonify({
+            "message":"trekker role required"
+        }),403
+    
+    treks = Treks.query.filter_by(route_id=int(id),status="opened").all()
+    if len(treks) == 0:
+        return jsonify({
+            "message":"no open treks found"
+        }),404
+    
+    data = []
+    for trek in treks:
+        data.append({
+            "trek_id":trek.id,
+           "route_id":trek.route_id,
+           "start_date":trek.start_date,
+           "end_date":trek.end_date,
+           "available_slots":trek.available_slots,
+           "total_cost":trek.total_cost
+        })
+    
+    return jsonify({
+        "message":"open treks fetched with success",
+        "data":data
+    }),200
+
+
+@app.route("/api/trekker/bookings",methods=["POST"])
+@jwt_required()
+def make_a_booking():
+    if get_jwt().get("role") != "trekker":
+        return jsonify({
+            "message":"trekker role required"
+        }),403
+    
+    data = request.get_json()
+    booking = Bookings.query.filter_by(user_id=int(get_jwt_identity()),
+                                       trek_id=data.get("trek_id"),
+                                       status="booked").first()
+    if booking:
+        return jsonify({
+            "message":"booking already done"
+        }),400
+    
+    booking = Bookings(
+        user_id = int(get_jwt_identity()),
+        trek_id = data.get("trek_id"),
+        payment_status = data.get("payment_status")
+    )
+
+    try:
+        db.session.add(booking)
+        db.session.commit()
+    except Exception as e:
+        print(e)
+        db.session.rollback()
+    
+    return jsonify({
+        "message":"booking done with success"
+    }),200
+    
