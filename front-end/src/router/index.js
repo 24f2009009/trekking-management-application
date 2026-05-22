@@ -13,6 +13,8 @@ import AssignedTrekRoutes from '@/components/staff/AssignedTrekRoutes.vue'
 import TreksNeedApproval from '@/components/admin/TreksNeedApproval.vue'
 import TrekStatusUpdate from '@/components/staff/TrekStatusUpdate.vue'
 import AvailableRoutes from '@/components/trekker/AvailableRoutes.vue'
+import ManageTrekkers from '@/components/admin/ManageTrekkers.vue'
+import ManageAllTreks from '@/components/admin/ManageAllTreks.vue'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -24,7 +26,9 @@ const router = createRouter({
       {path:"add-trek-route",component:AddTrekRoute},
       {path:"update-trek-route",component:UpdateTrekRoute},
       {path:"assign-treks",component:AssignTrekRoutes},
-      {path:"approve-treks",component:TreksNeedApproval}
+      {path:"approve-treks",component:TreksNeedApproval},
+      {path:"manage-trekkers",component:ManageTrekkers},
+      {path:"manage-treks",component:ManageAllTreks},
     ]},
     {path:"/staff",component:StaffView,children:[
       {path:"assigned-trek-routes",component:AssignedTrekRoutes},

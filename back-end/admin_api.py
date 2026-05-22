@@ -372,7 +372,8 @@ def get_all_treks_by_status(status):
             "total_cost":trek.total_cost,
             "creator_name":creator.name,
             "creator_email":creator.email,
-            "creator_phone":creator.phone
+            "creator_phone":creator.phone,
+            "status":trek.status
         })
 
     return jsonify({
@@ -408,13 +409,132 @@ def make_edit_to_the_trek():
             "message":"status is required"
         }),400
 
-    trek.status = data.get("status")
+    n=False
+    if data.get("status").strip() == "closed":
+        bookings = trek.bookings
+        for booking in bookings:
+            booking.status = "cancelled"
+            booking.payment_status = "refunded" if booking.payment_status == "paid" else "pending"
+            n=True
+            notif = Notifications(
+                recipient_id = booking.user_id,
+                sender_id = int(get_jwt_identity()),
+                notif_type = "CANCELLED_BOOKING",
+                message = "we are sorry to cancel the your trek booking, if you already paid, then the money will be refunded to you in 4-5 business days"
+            )
+            
+    
+
+    trek.status = data.get("status").strip()
 
     try:
+        if n:
+            db.session.add(notif)
         db.session.commit()
     except:
         db.session.rollback()
 
     return jsonify({
         "message":"made edits to the trek with success"
+    }),200
+
+
+@app.route("/api/admin/trekkers",methods=["GET"])
+@jwt_required()
+def get_all_trekkers():
+    if get_jwt().get("role") != "admin":
+        return jsonify({
+            "message":"admin role required"
+        }),403
+    
+    trekkers = Users.query.filter_by(role="trekker").all()
+    if len(trekkers) == 0:
+        return jsonify({
+            "message":"no trekkers found"
+        }),404
+
+    data = []
+    for trekker in trekkers:
+        data.append({
+            "trekker_id":trekker.id,
+            "name":trekker.name,
+            "email":trekker.email,
+            "phone":trekker.phone,
+            "status":trekker.status
+        })
+
+    return jsonify({
+        "message":"trekker details fetched with success",
+        "data":data
+    }),200
+
+
+@app.route("/api/admin/trekkers",methods=["PATCH"])
+@jwt_required()
+def update_status_of_trekkers():
+    if get_jwt().get("role") != "admin":
+        return jsonify({
+            "message":"admin role required"
+        }),403
+    
+    data = request.get_json()
+    trekker = Users.query.filter_by(
+        id=data.get("trekker_id"),
+        role="trekker"
+    ).first()
+    if not trekker:
+        return jsonify({
+            "message":"trekker not found"
+        }),404
+
+    status = data.get("status").strip()
+    if not status:
+        return jsonify({
+            "message":"status field is required"
+        }),400
+    
+    n= False
+    if status == "active":
+        trekker.status = status
+        n = True
+        notif = Notifications(
+            recipient_id = int(data.get("trekker_id")),
+            sender_id = int(get_jwt_identity()),
+            notif_type = "STATUS_TO_ACTIVE",
+            message="dear trekker your status was changed to active"
+        )
+    elif status == "inactive":
+        trekker.status = status
+        n = True
+        notif = Notifications(
+            recipient_id = int(data.get("trekker_id")),
+            sender_id = int(get_jwt_identity()),
+            notif_type = "STATUS_TO_INACTIVE",
+            message="dear trekker your status was changed to inactive"
+        )
+    elif status == "blacklisted":
+        trekker.status = status
+        n = True
+        notif = Notifications(
+            recipient_id = int(data.get("trekker_id")),
+            sender_id = int(get_jwt_identity()),
+            notif_type = "STATUS_TO_BLACKLISTED",
+            message="dear trekker your status was changed to blacklisted"
+        )
+    else:
+        return jsonify({
+            "message":"invalid status provided"
+        }),400
+
+    try:
+        if n:
+            db.session.add(notif)
+        db.session.commit()
+    except Exception as e:
+        print(e)
+        db.session.rollback()
+    
+
+    return jsonify({
+        "message":"status of trekker updated with success"
     }),200
