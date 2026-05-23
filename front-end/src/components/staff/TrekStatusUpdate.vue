@@ -14,15 +14,18 @@
                     <th>End Date</th>
                     <th>Max Slots</th>
                     <th>Total Cost</th>
+                    <th>Total Bookings</th>
                     <th>Status</th>
+                    <th>Bookers List</th>
+                    <th>Increase slots</th>
                     <th>Open</th>
-                    <th>Close</th>
-                    <th>Complete</th>
                     <th>Start</th>
+                    <th>Complete</th>
+                    <th>Close</th>
                 </tr>
             </thead>
             <tbody>
-                <tr v-for="trek in treks" :id="trek.trek_id">
+                <tr v-for="trek in treks" :key="trek.trek_id">
                     <td>{{ trek.trek_id }}</td>
                     <td>{{ trek.name }}</td>
                     <td>{{ trek.location }}</td>
@@ -33,23 +36,76 @@
                     <td>{{ trek.end_date }}</td>
                     <td>{{ trek.max_slots }}</td>
                     <td>{{ trek.total_cost }}</td>
+                    <td>{{ trek.total_bookings }}</td>
                     <td>{{ trek.status }}</td>
-                    <td><button @click="updateTrekStatus(trek.trek_id,'opened')">Open</button></td>
-                    <td><button @click="updateTrekStatus(trek.trek_id,'closed')">Close</button></td>
-                    <td><button @click="updateTrekStatus(trek.trek_id,'completed')">Complete</button></td>
-                    <td><button @click="updateTrekStatus(trek.trek_id,'started')">Start</button></td>
+                    <td>
+                        <button @click="openBookersList(trek.trek_id)">List</button>
+                    </td>
+                    <td v-if="['pending', 'approved', 'opened'].includes(trek.status)">
+                        <button @click="increaseSlots(trek.trek_id)">Increase Slots</button>
+                    </td>
+                    <td v-else>
+                        -NIL-
+                    </td>
+                    <td v-if="trek.status === 'approved'">
+                        <button @click="updateTrekStatus(trek.trek_id,'opened')">Open</button>
+                    </td>
+                    <td v-else>
+                        -NIL-
+                    </td>
+                    <td v-if="trek.status === 'opened'">
+                        <button @click="updateTrekStatus(trek.trek_id,'started')">Start</button>
+                    </td>
+                    <td v-else>
+                        -NIL-
+                    </td>
+                    <td v-if="trek.status === 'started'">
+                        <button @click="updateTrekStatus(trek.trek_id,'completed')">Complete</button>
+                    </td>
+                    <td v-else>
+                        -NIL-
+                    </td>
+                    <td v-if="['pending', 'approved', 'opened'].includes(trek.status)">
+                        <button @click="updateTrekStatus(trek.trek_id,'closed')">Close</button>
+                    </td>
+                    <td v-else>
+                        -NIL-
+                    </td>
                 </tr>
             </tbody>
         </table>
+        <div v-if="seeList">
+            <BookersList :trek_id="trek_id" :key="trek_id"></BookersList>
+        </div>
+        <div v-if="toIncreaseSlots">
+            <IncreaseTrekSlots :trek_id="trek_id" :key="trek_id"></IncreaseTrekSlots>
+        </div>
     </div>
 </template>
 
 <script setup>
     import { ref,onMounted } from 'vue';
     import axios from 'axios';
+    import BookersList from './BookersList.vue';
+    import IncreaseTrekSlots from './IncreaseTrekSlots.vue';
 
     const treks = ref([]);
+    const seeList = ref(false);
+    const toIncreaseSlots = ref(false);
+    const trek_id = ref(null);
 
+    function increaseSlots(id){
+        toIncreaseSlots.value = true;
+        trek_id.value = id;
+        seeList.value = false;
+    }
+    
+    function openBookersList(id) {
+        seeList.value = true;
+        trek_id.value = id;
+        toIncreaseSlots.value=false;
+    }
+    
     async function updateTrekStatus(id,status){
         try{
            const token = localStorage.getItem("staff_token") ;
@@ -70,7 +126,7 @@
     async function fetchTreks(){
         try{
            const token = localStorage.getItem("staff_token") ;
-           const res = await axios.get("http://localhost:5001/api/staff/treks/approved",{
+           const res = await axios.get("http://localhost:5001/api/staff/treks/all",{
             headers:{Authorization:`Bearer ${token}`}
            });
            treks.value = res.data.data;
