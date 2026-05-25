@@ -1,6 +1,21 @@
 <template>
     <div>
         <h2>all routes available</h2>
+        <form @submit.prevent="filterRoutes()">
+            <div>
+                <label for="name">Filter by route name</label>
+                <input type="text" name="name" v-model="filterKeys.name">
+            </div>
+            <div>
+                <label for="hours">Filter by total hours(<=)</label>
+                <input type="number" name="hours" v-model="filterKeys.total_hours">
+            </div>
+            <div>
+                <label for="difficulty">Filter by difficulty</label>
+                <input type="text" name="difficulty" v-model="filterKeys.difficulty">
+            </div>
+            <button type="submit">Filter</button>
+        </form>
         <table>
             <thead>
                 <tr>
@@ -15,7 +30,7 @@
                 </tr>
             </thead>
             <tbody>
-                <tr v-for="route in routes" :id="route.route_id">
+                <tr v-for="route in filteredRoutes" :key="route.route_id">
                     <td>{{ route.route_id }}</td>
                     <td>{{ route.name }}</td>
                     <td>{{ route.location }}</td>
@@ -27,7 +42,7 @@
                 </tr>
             </tbody>
         </table>
-        <div v-if="toBookTrek">
+        <div v-if="toBookTrek" :key="route_id">
             <BookTreks :route_id="route_id"></BookTreks>
         </div>
     </div>
@@ -39,10 +54,40 @@
     import axios from 'axios';
     import BookTreks from './BookTreks.vue';
 
-    const routes = ref([]);
+    const allRoutes = ref([]);
+    const filteredRoutes = ref([]);
     const route_id = ref(null);
     const toBookTrek = ref(false);
 
+    const filterKeys = ref({
+        name:"",
+        total_hours:null,
+        difficulty:""
+    });
+
+    function filterRoutes(){
+        const name = filterKeys.value.name.trim().toLowerCase();
+        const total_hours = filterKeys.value.total_hours;
+        const difficulty = filterKeys.value.difficulty.trim().toLowerCase();
+
+        const hasName = name !== "";
+        const hasHours = total_hours !== null && total_hours !== "";
+        const hasDifficulty = difficulty !== ""
+
+        filteredRoutes.value = allRoutes.value.filter((r) => {
+            const matchName = 
+                !hasName || r.name.toLowerCase().includes(name);
+            
+            const matchHours = 
+                !hasHours || r.total_hours <= total_hours
+            
+            const matchDifficulty = 
+                !hasDifficulty || r.difficulty.toLowerCase().includes(difficulty);
+            
+            return matchName && matchHours && matchDifficulty;
+        })
+    }
+    
     function BookTrek(id){
         route_id.value = id;
         toBookTrek.value = true;
@@ -54,7 +99,8 @@
             const res = await axios.get("http://localhost:5001/api/trekker/trek-routes",{
                 headers:{Authorization:`Bearer ${token}`}
             });
-            routes.value = res.data.data;
+            allRoutes.value = res.data.data;
+            filteredRoutes.value = res.data.data;
             console.log(res.data.message);
         }
         catch(e){

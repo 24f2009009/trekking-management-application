@@ -15,6 +15,7 @@ import TrekStatusUpdate from '@/components/staff/TrekStatusUpdate.vue'
 import AvailableRoutes from '@/components/trekker/AvailableRoutes.vue'
 import ManageTrekkers from '@/components/admin/ManageTrekkers.vue'
 import ManageAllTreks from '@/components/admin/ManageAllTreks.vue'
+import TrekkerBookings from '@/components/trekker/TrekkerBookings.vue'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -36,7 +37,8 @@ const router = createRouter({
     ]},
     {path:"/trekker",component:TrekkerView,children:[
       {path:"update",component:UpdateTrekker},
-      {path:"browse-routes",component:AvailableRoutes}
+      {path:"browse-routes",component:AvailableRoutes},
+      {path:"bookings",component:TrekkerBookings}
     ]}
   ],
 })

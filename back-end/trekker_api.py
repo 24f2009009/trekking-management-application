@@ -111,7 +111,7 @@ def trekker_login():
         }),400
 
 
-@app.route("/api/trekker/trek-routes")
+@app.route("/api/trekker/trek-routes",methods=["GET"])
 @jwt_required()
 def get_all_available_routes():
     if get_jwt().get("role") != "trekker":
@@ -184,6 +184,16 @@ def make_a_booking():
         }),403
     
     data = request.get_json()
+    trek = Treks.query.filter_by(id=data.get("trek_id")).first()
+    if not trek:
+        return jsonify({
+            "message":"trek not found"
+        }),404
+    if trek.available_slots <= 0:
+        return jsonify({
+            "message":"no slots available on trek"
+        }),400
+    
     booking = Bookings.query.filter_by(user_id=int(get_jwt_identity()),
                                        trek_id=data.get("trek_id"),
                                        status="booked").first()
@@ -198,6 +208,8 @@ def make_a_booking():
         payment_status = data.get("payment_status")
     )
 
+    trek.available_slots -= 1
+
     try:
         db.session.add(booking)
         db.session.commit()
@@ -209,3 +221,52 @@ def make_a_booking():
         "message":"booking done with success"
     }),200
     
+
+@app.route("/api/trekker/bookings/<status>",methods=["GET"])
+@jwt_required()
+def get_all_bookings_by_status(status):
+    if get_jwt().get("role") != "trekker":
+        return jsonify({
+            "message":"trekker role required"
+        }),403
+    
+    if status not in ["booked","completed","cancelled"]:
+        return jsonify({
+            "invalid status provided"
+        }),400
+        
+    bookings = Bookings.query.filter_by(user_id=int(get_jwt_identity()),
+                                        status=status).all()
+    
+    if len(bookings) == 0:
+        return jsonify({
+            "message":"no booking found"
+        }),404
+    
+    data = []
+    for booking in bookings:
+        user = booking.user
+        trek = booking.trek
+        route = trek.route
+        data.append({
+            "booking_id":booking.id,
+            "trekker_name":user.name,
+            "trekker_email":user.email,
+            "route_name":route.name,
+            "route_location":route.location,
+            "route_total_hours":route.total_hours,
+            "route_total_kms":route.total_kms,
+            "route_description":route.description,
+            "route_difficulty":route.difficulty,
+            "trek_start_date":trek.start_date,
+            "trek_end_date":trek.end_date,
+            "trek_total_cost":trek.total_cost,
+            "booking_date":booking.booking_date,
+            "booking_status":booking.status,
+            "booking_payment_status":booking.payment_status
+        })
+
+    return jsonify({
+        "message":"bookings fetched with success",
+        "data":data
+    }),200

@@ -82,7 +82,7 @@ class Notifications(db.Model):
     notif_type = db.Column(db.String)
     message = db.Column(db.String, nullable=False)
     is_read = db.Column(db.Boolean, default=False)
-    created_at = db.Column(db.DateTime, nullable=False, default=datetime.now(UTC))
+    created_at = db.Column(db.DateTime, nullable=False, default=lambda: datetime.now(UTC))
 
     recipient = db.relationship("Users",backref="received_notifications",lazy=True,foreign_keys=[recipient_id])
     sender = db.relationship("Users",backref="sent_notifications",lazy=True,foreign_keys=[sender_id])
