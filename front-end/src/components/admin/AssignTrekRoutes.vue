@@ -78,7 +78,7 @@
     async function fetchRoutes(){
         try{
             const token = localStorage.getItem("admin_token");
-            const res = await axios.get("http://localhost:5001/api/admin/trek-routes",{
+            const res = await axios.get("http://localhost:5001/api/admin/trek-routes/active",{
                 headers:{Authorization:`Bearer ${token}`}
             });
             routes.value = res.data.data;

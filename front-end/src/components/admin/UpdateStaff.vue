@@ -1,26 +1,29 @@
 <template>
     <div>
-        <h2>update staff</h2>
+        <h2>update staff(staff id = {{sendForm.staff_id}})</h2>
         <form @submit.prevent="updateStaff()">
             <div>
-                <label for="old_email">Old Email:</label>
-                <input type="email" name="old_email" v-model="form.old_email" required>
-            </div>
-            <div>
                 <label for="name">Name</label>
-                <input type="text" name="name" v-model="form.name" >
+                <input type="text" name="name" v-model="sendForm.name" >
             </div>
             <div>
-                <label for="new_email">Email</label>
-                <input type="new_email" name="email" v-model="form.new_email" >
+                <label for="email">Email</label>
+                <input type="email" name="email" v-model="sendForm.email" >
             </div>
             <div>
                 <label for="phone">Phone No.</label>
-                <input type="text" name="phone" v-model="form.phone" >
+                <input type="text" name="phone" v-model="sendForm.phone" >
             </div>
             <div>
                 <label for="password">Password</label>
-                <input type="password" name="password" v-model="form.password" >
+                <input type="password" name="password" v-model="sendForm.password" >
+            </div>
+            <div>
+                <select name="status" v-model="sendForm.status">
+                    <option value="active">Active</option>
+                    <option value="inactive">Inactive</option>
+                    <option value="blacklisted">Blacklist</option>
+                </select>
             </div>
             <button type="submit">+- Update Staff</button>
         </form>
@@ -35,19 +38,24 @@
 
     const router = useRouter();
 
-    let form = ref({
-        name:"",
-        old_email:"",
-        new_email:"",
-        phone:"",
-        password:""
+    const props = defineProps({
+        form:Object,
+    })
+    
+    let sendForm = ref({
+        staff_id:props.form.staff_id,
+        name:props.form.name,
+        email:props.form.email,
+        phone:props.form.phone,
+        password:"",
+        status:props.form.status
     })
 
     async function updateStaff(){
         try{
             const token = localStorage.getItem("admin_token");
             const res = await axios.patch("http://localhost:5001/api/admin/staff",
-                form.value,{
+                sendForm.value,{
                     headers:{Authorization:`Bearer ${token}`}
                 }
             )

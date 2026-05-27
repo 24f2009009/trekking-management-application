@@ -88,18 +88,18 @@ def update_staff_details():
     if get_jwt().get("role") != "admin":
         return jsonify({
             "message":"admin access required"
-        }),401
+        }),403
     
     data = request.get_json()
 
-    staff = Users.query.filter_by(email=data.get("old_email"),role="staff").first()
+    staff = Users.query.filter_by(id=data.get("staff_id"),role="staff").first()
     if not staff:
         return jsonify({
             "message":"staff member not found"
         }),404
 
-    if data.get("new_email").strip():
-        staff.email = data.get("new_email")
+    if data.get("email").strip():
+        staff.email = data.get("email")
 
     if data.get("name").strip():
         staff.name = data.get("name")
@@ -110,6 +110,14 @@ def update_staff_details():
     if data.get("password").strip():
         staff.password = generate_password_hash(data.get("password"))
     
+    if data.get("status").strip():
+        if data.get("status") in ["active","inactive","blacklisted"]:
+            staff.status = data.get("status").strip()
+        else:
+            return jsonify({
+                "message":"invalid status provided"
+            }),400
+
     try:
         db.session.commit()
     except:
@@ -165,16 +173,16 @@ def update_trek_route():
         }),401
 
     data = request.get_json()
-    trek_route = TrekRoutes.query.filter_by(name=data.get("old_name")).first()
+    trek_route = TrekRoutes.query.filter_by(id=data.get("route_id")).first()
     if not trek_route:
         return jsonify({
             "message":"trek route not found"
         }),404
     
-    if data.get("new_name").strip():
-        trek_route.name = data.get("new_name")
+    if data.get("name"):
+        trek_route.name = data.get("name")
     
-    if data.get("location").strip():
+    if data.get("location"):
         trek_route.location = data.get("location")
     
     if data.get("total_hours"):
@@ -183,13 +191,13 @@ def update_trek_route():
     if data.get("total_kms"):
         trek_route.total_kms = data.get("total_kms")
     
-    if data.get("description").strip():
+    if data.get("description"):
         trek_route.description = data.get("description")
     
-    if data.get("difficulty").strip():
+    if data.get("difficulty"):
         trek_route.difficulty = data.get("difficulty")
 
-    if data.get("status").strip():
+    if data.get("status"):
         trek_route.status = data.get("status")
     
     try:
@@ -252,15 +260,24 @@ def assign_treks():
     }),201
     
 
-@app.route("/api/admin/trek-routes",methods=["GET"])
+@app.route("/api/admin/trek-routes/<status>",methods=["GET"])
 @jwt_required()
-def get_all_trek_routes():
+def get_all_trek_routes(status):
     if get_jwt().get("role") != "admin":
         return jsonify({
             "message":"admin role required"
         }),403
 
-    trek_routes = TrekRoutes.query.filter_by(status="active").all()
+    if status.strip() not in ["all","active","inactive"]:
+        return jsonify({
+            "message":"invalid status provided"
+        }),400
+    
+    if status.strip() == "all":
+        trek_routes = TrekRoutes.query.all()
+    else:
+        trek_routes = TrekRoutes.query.filter_by(status=status).all()
+    
     if len(trek_routes) == 0:
         return jsonify({
             "message":"no trek found"
@@ -287,15 +304,24 @@ def get_all_trek_routes():
     }),200
 
 
-@app.route("/api/admin/staff",methods=["GET"])
+@app.route("/api/admin/staff/<status>",methods=["GET"])
 @jwt_required()
-def get_all_staff_members():
+def get_all_staff_members(status):
     if get_jwt().get("role") != "admin":
         return jsonify({
             "message":"admin role required"
         }),403
 
-    staff_members = Users.query.filter_by(status="active",role="staff").all()
+    if status not in ["all","active","inactive","blacklisted"]:
+        return jsonify({
+            "message":"invalid status provided"
+        }),400
+
+    if status == "all":
+        staff_members = Users.query.filter_by(role="staff").all()
+    else:
+        staff_members = Users.query.filter_by(status=status,role="staff").all()
+    
     if len(staff_members) == 0:
         return jsonify({
             "message":"no staff found"
@@ -306,10 +332,11 @@ def get_all_staff_members():
     for staff_member in staff_members:
         data.append({
             "staff_id":staff_member.id,
-            "name":staff_member.id,
+            "name":staff_member.name,
             "email":staff_member.email,
             "phone":staff_member.phone,
-            "active_assignments":staff_member.active_assignments
+            "active_assignments":staff_member.active_assignments,
+            "status":staff_member.status
         })
 
     return jsonify({

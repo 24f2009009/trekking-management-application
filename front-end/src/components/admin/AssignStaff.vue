@@ -41,7 +41,7 @@
     async function fetchStaffs(){
         try{
             const token = localStorage.getItem("admin_token");
-            const res = await axios.get("http://localhost:5001/api/admin/staff",{
+            const res = await axios.get("http://localhost:5001/api/admin/staff/active",{
                 headers:{Authorization:`Bearer ${token}`}
             });
             staffs.value = res.data.data;
