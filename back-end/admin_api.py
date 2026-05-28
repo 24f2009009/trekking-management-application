@@ -14,9 +14,23 @@ def admin_home():
         return jsonify({
             "message":"admin access required"
         }),401
+    
+    total_treks = Treks.query.count()
+    total_staff = Users.query.filter_by(role="staff").count()
+    total_trekkers = Users.query.filter_by(role="trekker").count()
+    total_bookings = Bookings.query.count()
+    
+    data = {
+        "total_treks":total_treks,
+        "total_staff":total_staff,
+        "total_trekkers":total_trekkers,
+        "total_bookings":total_bookings
+    }
+    
     return jsonify({
-        "message":"admin page live"
-    })
+        "message":"admin page live",
+        "data": data
+    }),200
 
 
 @app.route("/api/admin/login",methods=["POST"])
@@ -346,44 +360,41 @@ def get_all_staff_members(status):
 
 
 
-@app.route("/api/admin/treks/<status>",methods=["GET"])
+@app.route("/api/admin/treks/<statuses>",methods=["GET"])
 @jwt_required()
-def get_all_treks_by_status(status):
+def get_all_treks_by_status(statuses):
     if get_jwt().get("role") != "admin":
         return jsonify({
             "message":"admin role required"
         }),403
 
 
-    if status == "all":
+    valid_statuses = {
+        "pending","approved","opened","closed","completed","started"
+    }
+    
+    if statuses == "all":
         treks = Treks.query.all()
     
-    elif status == "pending":
-        treks = Treks.query.filter_by(status="pending").all()
-    
-    elif status == "approved":
-        treks = Treks.query.filter_by(status="approved").all()
-    
-    elif status == "opened":
-        treks = Treks.query.filter_by(status="opened").all()
-    
-    elif status == "closed":
-        treks = Treks.query.filter_by(status="closed").all()
-    
-    elif status == "completed":
-        treks = Treks.query.filter_by(status="completed").all()
-    
     else:
-        return jsonify({
-            "message":"invalid status provided"
-        }),400
+        status_list = [s.strip() for s in statuses.split(",")]
+
+        invalid = [s for s in status_list if s not in valid_statuses]
+
+        if invalid:
+            return jsonify({
+                "message":"invalid status provided"
+            }),400
 
 
-    if not treks:
-        return jsonify({
-            "message":"no trek found"
-        }),404
+        treks = Treks.query.filter(
+            Treks.status.in_(status_list)
+        ).all()
 
+        if not treks:
+            return jsonify({
+                "message":"no trek found"
+            }),404
 
     data = []
     for trek in treks:
@@ -564,4 +575,39 @@ def update_status_of_trekkers():
 
     return jsonify({
         "message":"status of trekker updated with success"
+    }),200
+
+
+@app.route("/api/admin/bookings/<int:trek_id>",methods=["GET"])
+@jwt_required()
+def get_all_bookings_with_trek_id(trek_id):
+    if get_jwt().get("role") != "admin":
+        return jsonify({
+            "message":"admin role required"
+        }),403
+    
+    bookings = Bookings.query.filter_by(trek_id=trek_id).all()
+    if  len(bookings) == 0:
+        return jsonify({
+            "message":"no booking found"
+        }),404
+    
+
+    data = []
+    for booking in bookings:
+        trekker = booking.user
+        data.append({
+            "booking_id":booking.id,
+            "trek_id":booking.trek_id,
+            "trekker_name":trekker.name,
+            "trekker_email":trekker.email,
+            "trekker_phone":trekker.phone,
+            "booking_date":booking.booking_date,
+            "booking_status":booking.status,
+            "booking_payment_status":booking.payment_status
+        })
+    print(data)
+    return jsonify({
+        "message":"bookings fetched with success",
+        "data":data
     }),200
