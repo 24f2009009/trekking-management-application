@@ -8,6 +8,19 @@ from werkzeug.security import check_password_hash,generate_password_hash
 
 
 
+@app.route("/api/trekker",methods=["GET"])
+@jwt_required()
+def get_some_trekker_data():
+    if get_jwt().get("role") != "trekker":
+        return jsonify({
+            "message":"trekker role required"
+        }),403
+    
+    return jsonify({
+        "message":"trekker page live"
+    }),200
+
+
 @app.route("/api/trekker",methods=["POST"])
 def trekker_register():
     data = request.get_json()

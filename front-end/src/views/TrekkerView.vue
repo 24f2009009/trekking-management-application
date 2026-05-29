@@ -1,20 +1,20 @@
 <template>
     <div>
         <h2>trekker page live</h2>
-        <div v-if="isLoggedIn">
+        <div v-if="trekkerStore.isTrekkerLoggedIn">
             <TrekkerDash></TrekkerDash>
         </div>
         <div v-else>
-            <TrekkerLoginRegister @logged-in="isLoggedIn=!isLoggedIn"></TrekkerLoginRegister>
+            <TrekkerLoginRegister></TrekkerLoginRegister>
         </div>
     </div>
 </template>
 
 <script setup>
-    import {ref} from "vue";
+    import { useTrekkerStore } from "@/stores/trekkerStore";
     import TrekkerDash from "@/components/trekker/TrekkerDash.vue";
     import TrekkerLoginRegister from "@/components/trekker/TrekkerLoginRegister.vue";
 
-    const isLoggedIn = ref(false);
+    const trekkerStore = useTrekkerStore();
 
 </script>

@@ -5,6 +5,7 @@
         <h3>Total Staff = {{ data.total_staff }}</h3>
         <h3>Total Trekkers = {{ data.total_trekkers }}</h3>
         <h3>Total Bookings = {{ data.total_bookings }}</h3>
+        <button @click="adminStore.logout()">Logout</button><br>
         <router-link to="/admin/add-staff">Add Staff</router-link><br>
         <router-link to="/admin/add-trek-route">Add Trek Route</router-link><br>
         <router-link to="/admin/assign-treks">Assign Treks</router-link><br>
@@ -22,13 +23,15 @@
 <script setup>
     import axios from 'axios';
     import { ref,onMounted } from 'vue';
+    import { useAdminStore } from '@/stores/adminStore';
 
+    const adminStore = useAdminStore();
 
     const data = ref({});
 
     async function fetchData(){
         try{
-            const token = localStorage.getItem("admin_token");
+            const token = adminStore.token;
             const res = await axios.get("http://localhost:5001/api/admin",{
                 headers:{Authorization:`Bearer ${token}`}
             });
@@ -36,6 +39,10 @@
             console.log(res.data.message);
         }
         catch(e){
+            const errorMessage = e.response?.data?.msg || "";
+            
+            adminStore.handleAuthError(errorMessage);
+            
             console.log("error occured while fetching data\n",e);
         }
     }

@@ -18,23 +18,26 @@
 <script setup>
     import { ref } from 'vue';
     import axios from 'axios';
+    import { useStaffStore } from '@/stores/staffStore';
 
-    const emit = defineEmits(["logged-in"])
 
     let form = ref({
         email:"",
         password:""
     })
 
+    const staffStore = useStaffStore();
+    
     async function staffLogin(){
         try{
             const res = await axios.post("http://localhost:5001/api/staff/login",form.value)
             const data = res.data;
             console.log(data.message);
-            localStorage.setItem("staff_token",data.token);
+            
+            staffStore.login(data.token);
+
             form.value.email = "";
             form.value.password = "";
-            emit("logged-in");
         }
         catch(error){
             console.log("Error Occured\n",error)

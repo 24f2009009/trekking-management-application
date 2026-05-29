@@ -44,8 +44,8 @@
 <script setup>
     import { ref } from 'vue';
     import axios from 'axios';
+    import { useTrekkerStore } from '@/stores/trekkerStore';
     
-    const emit = defineEmits(["logged-in"]);
     
     let toLogin = ref(true);
     let loginForm = ref({
@@ -60,15 +60,18 @@
         password:""
     })
 
+    const trekkerStore = useTrekkerStore();
+
     async function trekkerLogin(){
         try{
             const res = await axios.post("http://localhost:5001/api/trekker/login",loginForm.value)
             const data = res.data;
             console.log(data.message);
-            localStorage.setItem("trekker_token",data.token);
+
+            trekkerStore.login(data.token);
+            
             loginForm.value.email = "";
             loginForm.value.password = "";
-            emit("logged-in");
         }
         catch(error){
             console.log("Error Occured\n",error)

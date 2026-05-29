@@ -1,20 +1,20 @@
 <template>
     <div>
         <h2>admin page live</h2>
-        <div v-if="isLoggedIn">
+        <div v-if="adminStore.isAdminLoggedIn">
             <AdminDash></AdminDash>
         </div>
         <div v-else>
-            <AdminLogin @logged-in="isLoggedIn=!isLoggedIn"></AdminLogin>
+            <AdminLogin></AdminLogin>
         </div>
     </div>
 </template>
 
 <script setup>
-    import {ref} from "vue";
+    import { useAdminStore } from "@/stores/adminStore";
     import AdminDash from "@/components/admin/AdminDash.vue";
     import AdminLogin from '@/components/admin/AdminLogin.vue';
 
-    const isLoggedIn = ref(false);
+    const adminStore = useAdminStore();
 
 </script>

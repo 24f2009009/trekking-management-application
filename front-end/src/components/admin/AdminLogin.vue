@@ -18,23 +18,26 @@
 <script setup>
     import { ref } from 'vue';
     import axios from 'axios';
+    import { useAdminStore } from '@/stores/adminStore';
 
-    const emit = defineEmits(["logged-in"])
 
     let form = ref({
         email:"",
         password:""
     })
 
+    const adminStore = useAdminStore();
+
     async function adminLogin(){
         try{
             const res = await axios.post("http://localhost:5001/api/admin/login",form.value)
             const data = res.data;
             console.log(data.message);
-            localStorage.setItem("admin_token",data.token);
+            
+            adminStore.login(data.token);
+
             form.value.email = "";
             form.value.password = "";
-            emit("logged-in");
         }
         catch(error){
             console.log("Error Occured\n",error)
