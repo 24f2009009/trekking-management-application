@@ -54,6 +54,7 @@
     import { ref,onMounted } from 'vue';
     import axios from 'axios';
     import UpdateTrekRoute from './UpdateTrekRoute.vue';
+    import { useAdminStore } from '@/stores/adminStore.js';
 
     const toUpdate = ref(false);
 
@@ -97,9 +98,11 @@
         })
     }
 
+    const adminStore = useAdminStore();
+    
     async function fetchRoutes(){
         try{
-            const token = localStorage.getItem("admin_token");
+            const token = adminStore.token;
             const res = await axios.get("http://localhost:5001/api/admin/trek-routes/all",{
                 headers:{Authorization:`Bearer ${token}`}
             });
@@ -108,7 +111,11 @@
             console.log(res.data.message);
         }
         catch(e){
-            console.log("error occured while fetching routes\n",e);
+            const errorMessage = e.response?.data?.msg || "";
+
+            adminStore.handleAuthError(errorMessage);
+
+            console.log(`${errorMessage}\n`,e);
         }
     }
 

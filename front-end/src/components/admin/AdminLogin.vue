@@ -35,11 +35,10 @@
             console.log(data.message);
             
             adminStore.login(data.token);
-
-            form.value.email = "";
-            form.value.password = "";
         }
         catch(error){
+            form.value.email = "";
+            form.value.password = "";
             console.log("Error Occured\n",error)
         }
     }

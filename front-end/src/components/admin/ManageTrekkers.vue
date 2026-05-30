@@ -24,17 +24,17 @@
                 </tr>
             </thead>
             <tbody>
-                <tr v-for="trekker in filteredTrekkers" :id="trekker.trekker_id">
+                <tr v-for="trekker in filteredTrekkers" :key="trekker.trekker_id">
                     <td>{{ trekker.trekker_id }}</td>
                     <td>{{ trekker.name }}</td>
                     <td>{{ trekker.email }}</td>
                     <td>{{ trekker.phone }}</td>
                     <td>{{ trekker.status }}</td>
                     <td>
-                        <form @submit.prevent="changeStatus(trekker.trekker_id)">
+                        <form @submit.prevent="changeStatus(trekker.trekker_id,trekker.status)">
                             <div>
                                 <label for="status">Change Status</label>
-                                <select name="status" v-model="status">
+                                <select name="status" v-model="trekker.status">
                                     <option value="active">Active</option>
                                     <option value="inactive">Inactive</option>
                                     <option value="blacklisted">Blacklist</option>
@@ -53,6 +53,7 @@
     import { ref,onMounted } from 'vue';
     import axios from 'axios';
     import { useRouter } from 'vue-router';
+    import { useAdminStore } from '@/stores/adminStore';
 
     const router = useRouter();
     const allTrekkers = ref([]);
@@ -63,9 +64,13 @@
     });
 
     const status = ref("");
-    async function changeStatus(id){
+
+    const adminStore = useAdminStore();
+
+    async function changeStatus(id,s){
+        status.value = s;
         try{
-            const token = localStorage.getItem("admin_token");
+            const token = adminStore.token;
             const res = await axios.patch("http://localhost:5001/api/admin/trekkers",
                 {trekker_id:id,status:status.value},{
                     headers:{Authorization:`Bearer ${token}`}
@@ -75,7 +80,11 @@
             router.replace("/admin");
         }
         catch(e){
-            console.log("error occured while changing trekker status\n",e);
+            const errorMessage = e.response?.data?.msg || "";
+
+            adminStore.handleAuthError(errorMessage);
+
+            console.log(`${errorMessage}\n`,e);
         }
     }
     
@@ -102,7 +111,7 @@
     
     async function fetchTrekkers(){
         try{
-            const token = localStorage.getItem("admin_token");
+            const token = adminStore.token;
             const res = await axios.get("http://localhost:5001/api/admin/trekkers",{
                 headers:{Authorization:`Bearer ${token}`}
             });
@@ -111,7 +120,11 @@
             console.log(res.data.message);
         }   
         catch(e){
-            console.log("error occured while fetching trekkers\n",e);
+            const errorMessage = e.response?.data?.msg || "";
+
+            adminStore.handleAuthError(errorMessage);
+
+            console.log(`${errorMessage}\n`,e);
         }
     }
 

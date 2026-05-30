@@ -26,6 +26,7 @@
     import { ref } from 'vue';
     import axios from 'axios';
     import { useRouter } from 'vue-router';
+    import { useAdminStore } from '@/stores/adminStore';
 
     const router = useRouter();
     const props = defineProps({
@@ -41,9 +42,11 @@
         status:""
     })
 
+    const adminStore = useAdminStore();
+
     async function commitEdit(){
         try{
-            const token = localStorage.getItem("admin_token");
+            const token = adminStore.token;
             const res = await axios.patch("http://localhost:5001/api/admin/treks",form.value,{
                 headers:{Authorization:`Bearer ${token}`}
             });
@@ -51,7 +54,11 @@
             router.replace("/admin");
         }
         catch(e){
-            console.log("error occured while making edit to the trek\n",e);
+            const errorMessage = e.response?.data?.msg || "";
+
+            adminStore.handleAuthError(errorMessage);
+            
+            console.log(`${errorMessage}\n`,e);
         }
     }
 </script>

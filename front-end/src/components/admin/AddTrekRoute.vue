@@ -39,6 +39,7 @@
     import { ref } from 'vue';
     import axios from 'axios';
     import { useRouter } from 'vue-router';
+    import { useAdminStore } from '@/stores/adminStore';
 
     const router = useRouter();
 
@@ -51,21 +52,26 @@
         difficulty:""
     })
 
-async function addTrekRoute(){
-    try{
-        const token = localStorage.getItem("admin_token");
-        const res = await axios.post("http://localhost:5001/api/admin/trek-routes",
-            form.value,
-            {headers:{
-                Authorization:`Bearer ${token}`
-            }}
-        )
-        console.log(res.data.message);
-        router.replace("/admin");
-    }
-    catch(error){
-        console.log("error occured while adding a trek route\n",error);
-    }
-}
+    const adminStore = useAdminStore();
 
+    async function addTrekRoute(){
+        try{
+            const token = adminStore.token;
+            const res = await axios.post("http://localhost:5001/api/admin/trek-routes",
+                form.value,
+                {headers:{
+                    Authorization:`Bearer ${token}`
+                }}
+            )
+            console.log(res.data.message);
+            router.replace("/admin");
+        }
+        catch(e){
+            const errorMessage = e.response?.data?.msg || "";
+
+            adminStore.handleAuthError(errorMessage);
+
+            console.log(`${errorMessage}\n`,e);
+        }
+    }
 </script>

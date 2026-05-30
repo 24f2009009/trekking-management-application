@@ -35,6 +35,7 @@
     import { ref } from 'vue';
     import axios from 'axios';
     import { useRouter } from 'vue-router';
+    import { useAdminStore } from '@/stores/adminStore';
 
     const router = useRouter();
 
@@ -51,9 +52,11 @@
         status:props.form.status
     })
 
+    const adminStore = useAdminStore();
+
     async function updateStaff(){
         try{
-            const token = localStorage.getItem("admin_token");
+            const token = adminStore.token;
             const res = await axios.patch("http://localhost:5001/api/admin/staff",
                 sendForm.value,{
                     headers:{Authorization:`Bearer ${token}`}
@@ -63,8 +66,12 @@
             router.replace("/admin");
 
         }
-        catch(error){
-            console.log("error occured while updating staff\n",error);
+        catch(e){
+            const errorMessage = e.response?.data?.msg || "";
+
+            adminStore.handleAuthError(errorMessage);
+            
+            console.log(`${errorMessage}`,e);
         }
     }
 </script>

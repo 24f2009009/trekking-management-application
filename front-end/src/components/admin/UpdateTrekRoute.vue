@@ -46,6 +46,7 @@
     import { ref } from 'vue';
     import axios from 'axios';
     import { useRouter } from 'vue-router';
+    import { useAdminStore } from '@/stores/adminStore';
 
     const router = useRouter();
 
@@ -64,21 +65,26 @@
         status:props.route.status
     })
 
-async function updateTrekRoute(){
-    try{
-        const token = localStorage.getItem("admin_token");
-        const res = await axios.patch("http://localhost:5001/api/admin/trek-routes",
-            sendform.value,
-            {headers:{
-                Authorization:`Bearer ${token}`
-            }}
-        )
-        console.log(res.data.message);
-        router.replace("/admin");
-    }
-    catch(error){
-        console.log("error occured while updating a trek route\n",error);
-    }
-}
+    const adminStore = useAdminStore();
 
+    async function updateTrekRoute(){
+        try{
+            const token = adminStore.token;
+            const res = await axios.patch("http://localhost:5001/api/admin/trek-routes",
+                sendform.value,
+                {headers:{
+                    Authorization:`Bearer ${token}`
+                }}
+            )
+            console.log(res.data.message);
+            router.replace("/admin");
+        }
+        catch(e){
+            const errorMessage = e.response?.data?.msg || "";
+
+            adminStore.handleAuthError(errorMessage);
+
+            console.log(`${errorMessage}`,e);
+        }
+    }
 </script>

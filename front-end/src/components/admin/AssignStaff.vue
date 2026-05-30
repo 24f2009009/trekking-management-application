@@ -13,7 +13,7 @@
                 </tr>
             </thead>
             <tbody>
-                <tr v-for="staff in staffs" :id="staff.staff_id">
+                <tr v-for="staff in staffs" :key="staff.staff_id">
                     <td>{{staff.staff_id}}</td>
                     <td>{{staff.name}}</td>
                     <td>{{staff.email}}</td>
@@ -29,6 +29,7 @@
 <script setup>
     import { ref,onMounted } from 'vue';
     import axios from 'axios';
+    import { useAdminStore } from '@/stores/adminStore';
 
     defineProps({
         route_id: Number
@@ -38,17 +39,23 @@
 
     const emit = defineEmits(["staff-selected"]);
 
+    const adminStore = useAdminStore();
+    
     async function fetchStaffs(){
         try{
-            const token = localStorage.getItem("admin_token");
+            const token = adminStore.token;
             const res = await axios.get("http://localhost:5001/api/admin/staff/active",{
                 headers:{Authorization:`Bearer ${token}`}
             });
             staffs.value = res.data.data;
             console.log(res.data.message);
         }
-        catch(error){
-            console.log("error occured while fetching staff members\n",error);
+        catch(e){
+            const errorMessage = e.response?.data?.msg || "";
+
+            adminStore.handleAuthError(errorMessage);
+
+            console.log(`${errorMessage}\n`,e);
         }
     }
 

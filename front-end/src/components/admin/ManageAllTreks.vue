@@ -30,7 +30,7 @@
                 </tr>
             </thead>
             <tbody>
-                <tr v-for="trek in filteredTreks" :id="trek.trek_id">
+                <tr v-for="trek in filteredTreks" :key="trek.trek_id">
                     <td>{{ trek.trek_id }}</td>
                     <td>{{ trek.name }}</td>
                     <td>{{ trek.location }}</td>
@@ -56,6 +56,7 @@
     import { ref,onMounted } from 'vue';
     import axios from 'axios';
     import { useRouter } from 'vue-router';
+    import { useAdminStore } from '@/stores/adminStore';
 
     const router = useRouter();
 
@@ -84,11 +85,13 @@
 
             return matchId && matchName;
             });
-        }
-
-     async function fetchAllTreks(){
+    }
+    
+    const adminStore = useAdminStore();
+    
+    async function fetchAllTreks(){
         try{
-            const token = localStorage.getItem("admin_token");
+            const token =adminStore.token;
             const res = await axios.get("http://localhost:5001/api/admin/treks/all",{
                 headers:{Authorization:`Bearer ${token}`}
             });
@@ -97,13 +100,17 @@
             console.log(res.data.message);
         }
         catch(e){
-            console.log("error occured while fetching treks\n",e);
+            const errorMessage = e.response?.data?.msg || "";
+
+            adminStore.handleAuthError(errorMessage);
+
+            console.log(`${errorMessage}\n`,e);
         }
      }
 
-     async function commitEdit(status,id){
+    async function commitEdit(status,id){
         try{
-            const token = localStorage.getItem("admin_token");
+            const token = adminStore.token;
             const res = await axios.patch("http://localhost:5001/api/admin/treks",{trek_id:id,status:status},{
                 headers:{Authorization:`Bearer ${token}`}
             });
@@ -111,12 +118,15 @@
             router.replace("/admin");
         }
         catch(e){
-            console.log("error occured while making closing the trek\n",e);
+            const errorMessage = e.response?.data?.msg || "";
+
+            adminStore.handleAuthError(errorMessage);
+
+            console.log(`${errorMessage}\n`,e);
         }
     }
 
-     onMounted(
+    onMounted(
         fetchAllTreks
-     )
-
+    )
 </script>

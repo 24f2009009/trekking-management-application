@@ -11,13 +11,12 @@
                     <th>Total Kms</th>
                     <th>Description</th>
                     <th>Difficulty</th>
-                    <th>Typical Staff Required</th>
                     <th>Assigned to</th>
                     <th>Select Staff</th>
                 </tr>
             </thead>
             <tbody>
-                <tr v-for="route in routes" :id="route.route_id">
+                <tr v-for="route in routes" :key="route.route_id">
                     <td>{{route.route_id}}</td>
                     <td>{{route.name}}</td>
                     <td>{{route.location}}</td>
@@ -25,7 +24,6 @@
                     <td>{{route.total_kms}}</td>
                     <td>{{route.description}}</td>
                     <td>{{route.difficulty}}</td>
-                    <td>{{route.typical_staff_required}}</td>
                     <td>{{route.assigned_to}}</td>
                     <td><button @click="selectStaff(route.route_id)">Assign</button></td>
                 </tr>
@@ -43,6 +41,7 @@
     import axios from 'axios';
     import { useRouter } from 'vue-router';
     import AssignStaff from './AssignStaff.vue';
+    import { useAdminStore } from '@/stores/adminStore.js';
 
     const router = useRouter();
     
@@ -60,32 +59,42 @@
         showStaffs.value = true;
     }
 
+    const adminStore = useAdminStore();
+    
     async function assignStaff(id){
         form.value.staff_id = id;
         try{
-            const token = localStorage.getItem("admin_token");
+            const token = adminStore.token;
             const res = await axios.post("http://localhost:5001/api/admin/assign-treks",form.value,{
                 headers:{Authorization:`Bearer ${token}`}
             });
             console.log(res.data.message);
             router.replace("/admin")
         }
-        catch(error){
+        catch(e){
+            const errorMessage = e.response?.data?.msg || "";
 
+            adminStore.handleAuthError(errorMessage);
+
+            console.log(`${errorMessage}\n`,e);
         }
     }
     
     async function fetchRoutes(){
         try{
-            const token = localStorage.getItem("admin_token");
+            const token = adminStore.token;
             const res = await axios.get("http://localhost:5001/api/admin/trek-routes/active",{
                 headers:{Authorization:`Bearer ${token}`}
             });
             routes.value = res.data.data;
             console.log(res.data.message);
         }
-        catch(error){
-            console.log("error occured while fetching trek routes\n",error);
+        catch(e){
+            const errorMessage = e.response?.data?.msg || "";
+
+            adminStore.handleAuthError(errorMessage);
+
+            console.log(`${errorMessage}\n`,e);
         }
     }
 

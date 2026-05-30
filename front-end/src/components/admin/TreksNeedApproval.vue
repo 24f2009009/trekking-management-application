@@ -20,7 +20,7 @@
                 </tr>
             </thead>
             <tbody>
-                <tr v-for="trek in treks" :id="trek.trek_id">
+                <tr v-for="trek in treks" :key="trek.trek_id">
                     <td>{{ trek.trek_id }}</td>
                     <td>{{ trek.name }}</td>
                     <td>{{ trek.location }}</td>
@@ -38,7 +38,7 @@
             </tbody>
         </table>
         <div v-if="toEdit">
-            <TrekNeedEdit :trek_id="trek_id" :max_slots="max_slots" :total_cost="total_cost"></TrekNeedEdit>
+            <TrekNeedEdit :trek_id="trek_id" :max_slots="max_slots" :total_cost="total_cost" :key="trek_id"></TrekNeedEdit>
         </div>
     </div>
 </template>
@@ -48,6 +48,7 @@
     import axios from 'axios';
     import { useRouter } from 'vue-router';
     import TrekNeedEdit from './TrekNeedEdit.vue';
+    import { useAdminStore } from '@/stores/adminStore.js';
 
     const router = useRouter();
 
@@ -65,9 +66,11 @@
         toEdit.value = true;
     }
 
-     async function fetchTreksNeedApproval(){
+    const adminStore = useAdminStore();
+     
+    async function fetchTreksNeedApproval(){
         try{
-            const token = localStorage.getItem("admin_token");
+            const token = adminStore.token;
             const res = await axios.get("http://localhost:5001/api/admin/treks/pending",{
                 headers:{Authorization:`Bearer ${token}`}
             });
@@ -75,13 +78,17 @@
             console.log(res.data.message);
         }
         catch(e){
-            console.log("error occured while fetching treks\n",e);
+            const errorMessage = e.response?.data?.msg || "";
+
+            adminStore.handleAuthError(errorMessage);
+
+            console.log(`${errorMessage}\n`,e);
         }
      }
 
      async function commitEdit(status,id){
         try{
-            const token = localStorage.getItem("admin_token");
+            const token = adminStore.token;
             const res = await axios.patch("http://localhost:5001/api/admin/treks",{trek_id:id,status:status},{
                 headers:{Authorization:`Bearer ${token}`}
             });
@@ -89,7 +96,11 @@
             router.replace("/admin");
         }
         catch(e){
-            console.log("error occured while making approving/closing the trek\n",e);
+            const errorMessage = e.response?.data?.msg || "";
+
+            adminStore.handleAuthError(errorMessage);
+
+            console.log(`${errorMessage}\n`,e);
         }
     }
 

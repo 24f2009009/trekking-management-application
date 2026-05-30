@@ -28,6 +28,7 @@
     import { ref } from 'vue';
     import axios from 'axios';
     import { useRouter } from 'vue-router';
+    import { useAdminStore } from '@/stores/adminStore';
 
     const router = useRouter();
 
@@ -38,9 +39,11 @@
         password:""
     })
 
+    const adminStore = useAdminStore();
+
     async function addStaff(){
         try{
-            const token = localStorage.getItem("admin_token");
+            const token = adminStore.token;
             const res = await axios.post("http://localhost:5001/api/admin/staff",
                 form.value,{
                     headers:{Authorization:`Bearer ${token}`}
@@ -50,8 +53,12 @@
             router.replace("/admin");
 
         }
-        catch(error){
-            console.log("error occured while adding staff\n",error);
+        catch(e){
+            const errorMessage = e.response?.data?.msg || "";
+
+            adminStore.handleAuthError(errorMessage);
+
+            console.log(`${errorMessage}\n`,e);
         }
     }
 </script>

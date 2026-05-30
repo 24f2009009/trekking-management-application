@@ -6,15 +6,15 @@
         <h3>Total Trekkers = {{ data.total_trekkers }}</h3>
         <h3>Total Bookings = {{ data.total_bookings }}</h3>
         <button @click="adminStore.logout()">Logout</button><br>
-        <router-link to="/admin/add-staff">Add Staff</router-link><br>
-        <router-link to="/admin/add-trek-route">Add Trek Route</router-link><br>
-        <router-link to="/admin/assign-treks">Assign Treks</router-link><br>
-        <router-link to="/admin/approve-treks">Approve Treks</router-link><br>
-        <router-link to="/admin/manage-trekkers">Manage Trekkers</router-link><br>
-        <router-link to="/admin/manage-treks">Manage All Treks</router-link><br>
-        <router-link to="/admin/manage-staffs">Manage Staffs</router-link><br>
-        <router-link to="/admin/manage-routes">Manage Routes</router-link><br>
-        <router-link to="/admin/trek-history">Trek History</router-link>
+        <router-link to="/admin/add-staff">Add Staff</router-link><br> <!--check done-->
+        <router-link to="/admin/add-trek-route">Add Trek Route</router-link><br> <!--check done-->
+        <router-link to="/admin/assign-treks">Assign Treks</router-link><br> <!--check done-->
+        <router-link to="/admin/approve-treks">Approve Treks</router-link><br> <!--check done-->
+        <router-link to="/admin/manage-trekkers">Manage Trekkers</router-link><br> <!--check done-->
+        <router-link to="/admin/manage-treks">Manage All Treks</router-link><br> <!--check done-->
+        <router-link to="/admin/manage-staffs">Manage Staff</router-link><br> <!--check done-->
+        <router-link to="/admin/manage-routes">Manage Routes</router-link><br> <!--check done-->
+        <router-link to="/admin/trek-history">Trek History</router-link> <!--check done-->
         <router-view></router-view>
     </div>
 </template>
@@ -43,7 +43,7 @@
             
             adminStore.handleAuthError(errorMessage);
             
-            console.log("error occured while fetching data\n",e);
+            console.log(`${errorMessage}\n`,e);
         }
     }
 

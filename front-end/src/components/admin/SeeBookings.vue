@@ -33,6 +33,7 @@
 <script setup>
     import { ref,onMounted } from 'vue';
     import axios from 'axios';
+    import { useAdminStore } from '@/stores/adminStore';
 
     const props = defineProps({
         trek_id:Number,
@@ -40,9 +41,11 @@
 
     const bookings = ref([]);
 
+    const adminStore = useAdminStore();
+    
     async function fetchBookings(){
         try{
-            const token = localStorage.getItem("admin_token");
+            const token = adminStore.token;
             const res = await axios.get(`http://localhost:5001/api/admin/bookings/${props.trek_id}`,{
                 headers:{Authorization:`Bearer ${token}`}
             });
@@ -50,7 +53,11 @@
             console.log(res.data.message);
         }
         catch(e){
-            console.log("error occured while fetching bookings\n",e);
+            const errorMessage = e.response?.data?.msg || "";
+
+            adminStore.handleAuthError(errorMessage);
+
+            console.log(`${errorMessage}\n`,e);
         }
     }
 

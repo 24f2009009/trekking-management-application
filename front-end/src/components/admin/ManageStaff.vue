@@ -47,6 +47,7 @@
     import { ref,onMounted } from 'vue';
     import axios from 'axios';
     import UpdateStaff from './UpdateStaff.vue';
+    import { useAdminStore } from '@/stores/adminStore.js';
 
     let staffs = ref([]);
     let filteredStaffs = ref([]);
@@ -94,9 +95,11 @@
         form.value.status = staff.status;
     }
 
+    const adminStore = useAdminStore();
+
     async function fetchStaff(){
         try{
-            const token = localStorage.getItem("admin_token");
+            const token = adminStore.token;
             const res = await axios.get("http://localhost:5001/api/admin/staff/all",{
                 headers:{Authorization:`Bearer ${token}`}
             });
@@ -105,7 +108,11 @@
             console.log("staffs fetched with success");
         }
         catch(e){
-            console.log("error occured while fetching staff\n",e);
+            const errorMessage = e.response?.data?.msg || "";
+
+            adminStore.handleAuthError(errorMessage);
+
+            console.log(`${errorMessage}\n`,e);
         }
     }
 
