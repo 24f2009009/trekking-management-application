@@ -88,6 +88,8 @@
     import axios from 'axios';
     import BookersList from './BookersList.vue';
     import IncreaseTrekSlots from './IncreaseTrekSlots.vue';
+    import { useStaffStore } from '@/stores/staffStore.js';
+import { errorMessages } from 'vue/compiler-sfc';
 
     const treks = ref([]);
     const seeList = ref(false);
@@ -105,35 +107,45 @@
         trek_id.value = id;
         toIncreaseSlots.value=false;
     }
+
+    const staffStore = useStaffStore();
     
     async function updateTrekStatus(id,status){
         try{
-           const token = localStorage.getItem("staff_token") ;
+           const token = staffStore.token;
            const res = await axios.patch("http://localhost:5001/api/staff/treks",{
             "trek_id":id,
             "status":status
            },{
             headers:{Authorization:`Bearer ${token}`}
            });
-           console.log(res.data.message);
+           console.log(res.data.msg);
            fetchTreks();
         }   
         catch(e){
-            console.log("error occured while updating trek status\n",e);
+            const errorMessage = e.response?.data?.msg || "";
+
+            staffStore.handleAuthError(errorMessage);
+
+            console.log(`${errorMessage}`,e);
         }
     }
     
     async function fetchTreks(){
         try{
-           const token = localStorage.getItem("staff_token") ;
+           const token = staffStore.token;
            const res = await axios.get("http://localhost:5001/api/staff/treks/all",{
             headers:{Authorization:`Bearer ${token}`}
            });
            treks.value = res.data.data;
-           console.log(res.data.message);
+           console.log(res.data.msg);
         }   
         catch(e){
-            console.log("error occured while fetching treks by status\n",e);
+            const errorMessage = e.response?.data?.msg || "";
+
+            staffStore.handleAuthError(errorMessage);
+
+            console.log(`${errorMessage}`,e);
         }
     }
 

@@ -3,8 +3,8 @@
         <h2>staff dash</h2>
         <h2>Registered Users = {{ home_data.total_registered_users }}</h2>
         <button @click="staffStore.logout()">Logout</button><br>
-        <router-link to="/staff/assigned-trek-routes">Assigned Routes</router-link><br>
-        <router-link to="/staff/update-trek-status">Update Trek Status</router-link><br>
+        <router-link to="/staff/assigned-trek-routes">Assigned Routes</router-link><br> <!--check done-->
+        <router-link to="/staff/update-trek-status">Update Trek Status</router-link><br> <!--check done-->
         <router-view></router-view>
     </div>
 </template>
@@ -25,15 +25,14 @@
                 headers:{Authorization:`Bearer ${token}`}
             });
             home_data.value = res.data.data
-            console.log(res.data.message);
+            console.log(res.data.msg);
         }
         catch(e){
-
             const errorMessage = e.response?.data?.msg || "";
 
             staffStore.handleAuthError(errorMessage);
 
-            console.log("error occured while fetching home data\n",e);
+            console.log(`${errorMessage}\n`,e);
         }
     }
 

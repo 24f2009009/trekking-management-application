@@ -35,6 +35,7 @@
     import { ref,onMounted } from 'vue';
     import axios from 'axios';
     import { useRouter } from 'vue-router';
+    import { useStaffStore } from '@/stores/staffStore';
 
     const router = useRouter();
 
@@ -44,31 +45,41 @@
 
     const bookers = ref([]);
 
+    const staffStore = useStaffStore();
+
     async function cancelBooking(id){
         try{
-            const token = localStorage.getItem("staff_token");
+            const token = staffStore.token;
             const res = await axios.patch("http://localhost:5001/api/staff/cancel-booking",{booking_id:id},{
                 headers:{Authorization:`Bearer ${token}`}
             });
-            console.log(res.data.message);
+            console.log(res.data.msg);
             router.replace("/staff");
         }
         catch(e){
-            console.log("error occured while cancelling booking\n",e);
+            const errorMessage = e.response?.data?.msg || "";
+            
+            staffStore.handleAuthError(errorMessage);
+
+            console.log(`${errorMessage}\n`,e);
         }
     }
     
     async function fetchBookers(){
         try{
-            const token = localStorage.getItem("staff_token");
+            const token = staffStore.token;
             const res = await axios.get(`http://localhost:5001/api/staff/bookings/${props.trek_id}`,{
                 headers:{Authorization:`Bearer ${token}`}
             });
             bookers.value = res.data.data;
-            console.log(res.data.message);
+            console.log(res.data.msg);
         }
         catch(e){
-            console.log("error occured while fetching bookers\n",e);
+            const errorMessage = e.response?.data?.msg || "";
+            
+            staffStore.handleAuthError(errorMessage);
+
+            console.log(`${errorMessage}\n`,e);
         }
     }
 

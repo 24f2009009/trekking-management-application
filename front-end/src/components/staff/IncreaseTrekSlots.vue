@@ -15,6 +15,7 @@
     import { ref } from 'vue';
     import { useRouter } from 'vue-router';
     import axios from 'axios';
+    import { useStaffStore } from '@/stores/staffStore';
 
     const slots = ref(null);
     
@@ -24,18 +25,23 @@
         trek_id:Number,
     });
 
+    const staffStore = useStaffStore();
+
     async function increaseSlots(){
         try{
-            const token = localStorage.getItem("staff_token");
+            const token = staffStore.token;
             const res = await axios.patch("http://localhost:5001/api/staff/treks",{slots:slots.value,trek_id:props.trek_id},{
                 headers:{Authorization:`Bearer ${token}`}
             });
-            console.log(res.data.message)
+            console.log(res.data.msg)
             router.replace("/staff");
         }
         catch(e){
-            console.log("error occured while increasing slots\n",e);
+            const errorMessage = e.response?.data?.msg || "";
+            
+            staffStore.handleAuthError(errorMessage);
+
+            console.log(`${errorMessage}\n`,e);
         }
     }
-
 </script>

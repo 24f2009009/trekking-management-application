@@ -32,15 +32,17 @@
         try{
             const res = await axios.post("http://localhost:5001/api/staff/login",form.value)
             const data = res.data;
-            console.log(data.message);
+            console.log(data.msg);
             
             staffStore.login(data.token);
 
             form.value.email = "";
             form.value.password = "";
         }
-        catch(error){
-            console.log("Error Occured\n",error)
+        catch(e){
+            const errorMessage = e.response?.data?.msg || "";
+
+            console.log(`${errorMessage}\n`,e);
         }
     }
 </script>

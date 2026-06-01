@@ -23,6 +23,7 @@
     import { ref } from 'vue';
     import axios from 'axios';
     import { useRouter } from 'vue-router';
+    import { useStaffStore } from '@/stores/staffStore';
 
     const props = defineProps({
         route_id:Number
@@ -36,6 +37,8 @@
         total_cost:null
     })
 
+    const staffStore = useStaffStore();
+
     async function createTrek(){
         try{
             const payload = {
@@ -44,18 +47,20 @@
                 max_slots:form.value.max_slots,
                 total_cost:form.value.total_cost
             };
-            const token = localStorage.getItem("staff_token");
+            const token = staffStore.token;
             const res = await axios.post("http://localhost:5001/api/staff/treks",payload,{
                 headers:{Authorization:`Bearer ${token}`}
             })
-            console.log(res.data.message);
+            console.log(res.data.msg);
             router.replace("/staff");
 
         }
         catch(e){
-            console.log("error occured while planning a trek\n",e);
+            const errorMessage = e.response?.data?.msg || "";
+
+            staffStore.handleAuthError(errorMessage);
+
+            console.log(`${errorMessage}\n`,e);
         }
     }
-
-
 </script>
