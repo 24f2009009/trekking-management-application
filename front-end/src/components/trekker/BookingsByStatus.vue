@@ -45,6 +45,7 @@
 <script setup>
     import { ref,onMounted } from 'vue';
     import axios from 'axios';
+    import { useTrekkerStore } from '@/stores/trekkerStore';
 
     const props = defineProps({
         status:String,
@@ -52,17 +53,23 @@
 
     const bookings = ref([]);
 
+    const trekkerStore = useTrekkerStore();
+
     async function fetchBookings() {
         try{
-            const token = localStorage.getItem("trekker_token");
+            const token = trekkerStore.token;
             const res = await axios.get(`http://localhost:5001/api/trekker/bookings/${props.status}`,{
                 headers:{Authorization:`Bearer ${token}`}
             });
             bookings.value = res.data.data;
-            console.log(res.data.message);
+            console.log(res.data.msg);
         }
         catch(e){
-            console.log("error occured while fetching bookings\n",e);
+            const errorMessage = e.response?.data?.msg || "";
+
+            trekkerStore.handleAuthError(errorMessage);
+
+            console.log(`${errorMessage}\n`,e);
         }
     }
 

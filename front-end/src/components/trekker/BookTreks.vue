@@ -44,6 +44,7 @@
     import { ref,onMounted, watch } from 'vue';
     import axios from 'axios';
     import { useRouter } from 'vue-router';
+    import { useTrekkerStore } from '@/stores/trekkerStore';
 
     const router = useRouter();
 
@@ -56,44 +57,46 @@
     const trek_id = ref(null);
     const payment_status = ref("");
 
+    const trekkerStore = useTrekkerStore();
+
     async function commitBooking(){
         try{
-            const token = localStorage.getItem("trekker_token");
+            const token = trekkerStore.token;
             const res = await axios.post("http://localhost:5001/api/trekker/bookings",
                 {trek_id:trek_id.value,payment_status:payment_status.value},
                 {headers:{Authorization:`Bearer ${token}`}}
             )
-            console.log(res.data.message);
+            console.log(res.data.msg);
             router.replace("/trekker");
         }
         catch(e){
-            console.log("error occured while making a booking\n",e);
+            const errorMessage = e.response?.data?.msg || "";
+
+            trekkerStore.handleAuthError(errorMessage);
+
+            console.log(`${errorMessage}\n`,e);
         }
     }
 
     async function fetchTreks(){
         try{
-            const token = localStorage.getItem("trekker_token");
+            const token = trekkerStore.token;
             const res = await axios.get(`http://localhost:5001/api/trekker/treks/${props.route_id}`,{
                 headers:{Authorization:`Bearer ${token}`}
             });
             treks.value = res.data.data;
-            console.log(res.data.message);
+            console.log(res.data.msg);
         }
         catch(e){
-            console.log("error occured while fetching routes for booking\n",e);
+            const errorMessage = e.response?.data?.msg || "";
+
+            trekkerStore.handleAuthError(errorMessage);
+
+            console.log(`${errorMessage}\n`,e);
         }
     }
 
     onMounted(
         fetchTreks
-    )
-
-    watch(
-        () => props.route_id,
-        (newValue,oldValue) => {
-            console.log(`route id changed from ${oldValue} to ${newValue}`);
-            fetchTreks();
-        }
     )
 </script>

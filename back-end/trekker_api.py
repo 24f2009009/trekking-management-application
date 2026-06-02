@@ -7,36 +7,46 @@ from models import db
 from werkzeug.security import check_password_hash,generate_password_hash
 
 
-
+# check done
 @app.route("/api/trekker",methods=["GET"])
 @jwt_required()
 def get_some_trekker_data():
     if get_jwt().get("role") != "trekker":
         return jsonify({
-            "message":"trekker role required"
+            "msg":"trekker access required"
         }),403
     
     return jsonify({
-        "message":"trekker page live"
+        "msg":"trekker page live"
     }),200
 
 
+# check done
 @app.route("/api/trekker",methods=["POST"])
 def trekker_register():
-    data = request.get_json()
+    data = request.get_json() or {}
+    name = data.get("name")
+    email = data.get("email")
+    phone = data.get("phone")
+    password = data.get("password")
 
-    trekker = Users.query.filter_by(email=data.get("email"),role="trekker").first()
-    if trekker:
+    if not all([name, email, phone, password]):
         return jsonify({
-            "message":"trekker with email already exists"
-        }),409
+            "msg": "missing required fields (name, email, phone, password)"
+        }), 400
+
+    existing_user = Users.query.filter((Users.email == email) | (Users.phone == phone)).first()
+    if existing_user:
+        return jsonify({
+            "msg": "trekker with email already exists"
+        }), 409
 
     trekker = Users(
-        name = data.get("name"),
-        email = data.get("email"),
-        phone = data.get("phone"),
-        password = generate_password_hash(data.get("password")),
-        role = "trekker"
+        name=name,
+        email=email,
+        phone=phone,
+        password=generate_password_hash(password),
+        role="trekker"
     )
 
     try:
@@ -44,44 +54,62 @@ def trekker_register():
         db.session.commit()
     except:
         db.session.rollback()
+        return jsonify({
+            "msg": "an unexpected error occurred during registration."
+        }), 500
 
     return jsonify({
-        "message":"trekker added with success"
+        "msg":"trekker added with success"
     }),201
 
 
+# check done
 @app.route("/api/trekker",methods=["PATCH"])
 @jwt_required()
 def update_trekker_details():
     if get_jwt().get("role") != "trekker":
         return jsonify({
-            "message":"role trekker required"
+            "msg":"role trekker required"
         }),403
 
 
-    data = request.get_json()
-    trekker = Users.query.filter_by(id=int(get_jwt_identity()),
-                    role="trekker").first()
+    data = request.get_json() or {}
+    trekker_id = int(get_jwt_identity())
+
+    trekker = Users.query.filter_by(id=trekker_id, role="trekker").first()
     if not trekker:
         return jsonify({
-            "message":"trekker not found"
+            "msg": "trekker not found"
         }),404
-
-    if data.get("email").strip():
-        trekker.email = data.get("email").strip()
     
-    if data.get("name").strip():
-        trekker.name = data.get("name").strip()
+    email = data.get("email")
+    name = data.get("name")
+    phone = data.get("phone")
+    password = data.get("password")
 
-    if data.get("phone").strip():
-        trekker.phone = data.get("phone").strip()
+    if email and email.strip():
+        clean_email = email.strip()
+        conflict = Users.query.filter(Users.email == clean_email, Users.id != trekker_id).first()
+        if conflict:
+            return jsonify({ "msg": "email already in use by another user" }), 409
+        trekker.email = clean_email
     
-    if data.get("password").strip():
-        trekker.password = generate_password_hash(data.get("password").strip())
+    if name and name.strip():
+        trekker.name = name.strip()
+
+    if phone and phone.strip():
+        clean_phone = phone.strip()
+        conflict = Users.query.filter(Users.phone == clean_phone, Users.id != trekker_id).first()
+        if conflict:
+            return jsonify({ "msg": "phone number already in use by another user" }), 409
+        trekker.phone = clean_phone
+    
+    if password and password.strip():
+        trekker.password = generate_password_hash(password.strip())
     
     notif = Notifications(
-        recipient_id=int(get_jwt_identity()),
-        notif_type = "DETAIL_UPDATE",
+        recipient_id=trekker_id,
+        notif_type="DETAIL_UPDATE",
         message="Your details were updated with success"
     )
     
@@ -90,54 +118,64 @@ def update_trekker_details():
         db.session.commit()
     except:
         db.session.rollback()
+        return jsonify({
+            "msg": "an unexpected error occurred during update."
+        }), 500
     
     return jsonify({
-        "message":"trekker update success"
+        "msg":"trekker update success"
     }),200
 
 
+# check done
 @app.route("/api/trekker/login",methods=["POST"])
 def trekker_login():
-    data = request.get_json()
+    data = request.get_json() or {}
     email = data.get("email")
     password = data.get("password")
 
-    if email and password:
-        trekker = Users.query.filter_by(email=email,role="trekker").first()
-        if trekker and check_password_hash(trekker.password,password):
-            access_token = create_access_token(identity=str(trekker.id),additional_claims={"role":trekker.role})
-            return jsonify({
-                "message":"Login success",
-                "token":access_token,
-                "data":{
-                    "email":email,
-                    "phone":trekker.phone
-                }
-            }),201 
-        else:
-            return jsonify({
-                "message":"trekker not found!"
-            }),404
-    else:
+    if not email or not password:
         return jsonify({
-            "message":"both email and password are required"
-        }),400
+            "msg": "both email and password are required"
+        }), 400
 
 
+    trekker = Users.query.filter_by(email=email, role="trekker").first()
+    
+    if not trekker or not check_password_hash(trekker.password, password):
+        return jsonify({
+            "msg": "invalid email or password"
+        }), 401
+    
+    access_token = create_access_token(
+        identity=str(trekker.id),
+        additional_claims={"role": trekker.role}
+    )
+    
+    return jsonify({
+        "msg": "Login success",
+        "token": access_token,
+        "data": {
+            "email": email,
+            "phone": trekker.phone
+        }
+    }), 200
+
+
+# check done
 @app.route("/api/trekker/trek-routes",methods=["GET"])
 @jwt_required()
 def get_all_available_routes():
     if get_jwt().get("role") != "trekker":
         return jsonify({
-            "message":"trekker role required"
+            "msg":"trekker access required"
         }),403
     
-
     routes = TrekRoutes.query.filter_by(status="active").all()
-    if len(routes) == 0:
+    if not routes:
         return jsonify({
-            "message":"no treks found"
-        }),404
+            "msg": "no treks found"
+        }), 404
 
     data = []
     for route in routes:
@@ -152,24 +190,25 @@ def get_all_available_routes():
         })
     
     return jsonify({
-        "message":"treks fetched with success",
+        "msg":"treks fetched with success",
         "data":data
-    })
+    }),200
 
 
+# check done
 @app.route("/api/trekker/treks/<int:id>",methods=["GET"])
 @jwt_required()
 def get_all_available_treks(id):
     if get_jwt().get("role") != "trekker":
         return jsonify({
-            "message":"trekker role required"
+            "msg":"trekker access required"
         }),403
     
-    treks = Treks.query.filter_by(route_id=int(id),status="opened").all()
-    if len(treks) == 0:
+    treks = Treks.query.filter_by(route_id=id, status="opened").all()
+    if not treks:
         return jsonify({
-            "message":"no open treks found"
-        }),404
+            "msg": "no open treks found"
+        }), 404
     
     data = []
     for trek in treks:
@@ -183,42 +222,73 @@ def get_all_available_treks(id):
         })
     
     return jsonify({
-        "message":"open treks fetched with success",
+        "msg":"open treks fetched with success",
         "data":data
     }),200
 
 
+# check done
 @app.route("/api/trekker/bookings",methods=["POST"])
 @jwt_required()
 def make_a_booking():
     if get_jwt().get("role") != "trekker":
         return jsonify({
-            "message":"trekker role required"
+            "msg":"trekker access required"
         }),403
     
-    data = request.get_json()
-    trek = Treks.query.filter_by(id=data.get("trek_id")).first()
+    data = request.get_json() or {}
+    raw_trek_id = data.get("trek_id")
+    payment_status = data.get("payment_status")
+
+    if raw_trek_id is None:
+        return jsonify({
+            "msg": "trek_id field is required"
+        }), 400
+
+    try:
+        trek_id = int(raw_trek_id)
+    except (ValueError, TypeError):
+        return jsonify({
+            "msg": "trek_id must be a valid integer"
+        }), 400
+
+    trek = Treks.query.filter_by(id=trek_id).first()
     if not trek:
         return jsonify({
-            "message":"trek not found"
-        }),404
+            "msg": "trek not found"
+        }), 404
+    
     if trek.available_slots <= 0:
         return jsonify({
-            "message":"no slots available on trek"
-        }),400
+            "msg": "no slots available on trek"
+        }), 400
     
-    booking = Bookings.query.filter_by(user_id=int(get_jwt_identity()),
-                                       trek_id=data.get("trek_id"),
-                                       status="booked").first()
-    if booking:
+    trekker_id = int(get_jwt_identity())
+    
+    existing_booking = Bookings.query.filter_by(
+        user_id=trekker_id,
+        trek_id=trek_id,
+        status="booked"
+    ).first()
+    
+    if existing_booking:
         return jsonify({
-            "message":"booking already done"
-        }),400
+            "msg": "booking already done"
+        }), 400
+    
+    clean_payment_status = "pending"
+    if payment_status:
+        if payment_status.strip() in ["pending", "paid", "refunded"]:
+            clean_payment_status = payment_status.strip()
+        else:
+            return jsonify({
+                "msg": "invalid payment_status value provided"
+            }), 400
     
     booking = Bookings(
-        user_id = int(get_jwt_identity()),
-        trek_id = data.get("trek_id"),
-        payment_status = data.get("payment_status")
+        user_id=trekker_id,
+        trek_id=trek_id,
+        payment_status=clean_payment_status
     )
 
     trek.available_slots -= 1
@@ -227,34 +297,38 @@ def make_a_booking():
         db.session.add(booking)
         db.session.commit()
     except Exception as e:
-        print(e)
         db.session.rollback()
+        return jsonify({
+            "msg": "an unexpected error occurred."
+        }), 500
     
     return jsonify({
-        "message":"booking done with success"
-    }),200
+        "msg":"booking done with success"
+    }),201
     
 
+# check done
 @app.route("/api/trekker/bookings/<status>",methods=["GET"])
 @jwt_required()
 def get_all_bookings_by_status(status):
     if get_jwt().get("role") != "trekker":
         return jsonify({
-            "message":"trekker role required"
+            "msg":"trekker access required"
         }),403
     
-    if status not in ["booked","completed","cancelled"]:
+    clean_status = status.strip()
+    if clean_status not in ["booked", "completed", "cancelled"]:
         return jsonify({
-            "invalid status provided"
-        }),400
+            "msg": "invalid status provided"
+        }), 400
         
     bookings = Bookings.query.filter_by(user_id=int(get_jwt_identity()),
-                                        status=status).all()
+                                        status=clean_status).all()
     
-    if len(bookings) == 0:
+    if not bookings:
         return jsonify({
-            "message":"no booking found"
-        }),404
+            "msg": "no booking found"
+        }), 404
     
     data = []
     for booking in bookings:
@@ -280,6 +354,6 @@ def get_all_bookings_by_status(status):
         })
 
     return jsonify({
-        "message":"bookings fetched with success",
+        "msg":"bookings fetched with success",
         "data":data
     }),200

@@ -2,9 +2,9 @@
     <div>
         <h2>Trekker Dash</h2>
         <button @click="trekkerStore.logout()">Logout</button><br>
-        <router-link to="/trekker/update">Update Details</router-link><br>
-        <router-link to="/trekker/browse-routes">Browse Routes</router-link><br>
-        <router-link to="/trekker/bookings">Bookings</router-link><br>
+        <router-link to="/trekker/update">Update Details</router-link><br> <!--check done-->
+        <router-link to="/trekker/browse-routes">Browse Routes</router-link><br> <!--check done-->
+        <router-link to="/trekker/bookings">Bookings</router-link><br> <!--check done-->
         <router-view></router-view>
     </div>
 </template>
@@ -24,14 +24,14 @@
             const res = await axios.get("http://localhost:5001/api/trekker",{
                 headers:{Authorization:`Bearer ${token}`}
             });
-            console.log(res.data.message);
+            console.log(res.data.msg);
         }
         catch(e){
-            const errorMessage = e.response?.data?.msg || "null";
+            const errorMessage = e.response?.data?.msg || "";
 
             trekkerStore.handleAuthError(errorMessage);
 
-            console.log("error occured while fetching data\n",e);
+            console.log(`${errorMessage}\n`,e);
         }
     }
 

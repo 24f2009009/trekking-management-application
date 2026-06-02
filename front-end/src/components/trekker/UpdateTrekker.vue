@@ -27,6 +27,7 @@
     import { ref } from 'vue';
     import axios from 'axios';
     import { useRouter } from 'vue-router';
+    import { useTrekkerStore } from '@/stores/trekkerStore';
 
     const router = useRouter();
     
@@ -37,18 +38,23 @@
         password:""
     })
 
+    const trekkerStore = useTrekkerStore();
+
     async function updateDetails(){
         try{
-            const token = localStorage.getItem("trekker_token");
+            const token = trekkerStore.token;
             const res = await axios.patch("http://localhost:5001/api/trekker",form.value,{
                 headers:{Authorization:`Bearer ${token}`}
             });
-            console.log(res.data.message);
+            console.log(res.data.msg);
             router.replace("/trekker");
         }
-        catch(error){
-            console.log("error occured while updating trekker details\n",error);
+        catch(e){
+            const errorMessage = e.response?.data?.msg || "";
+
+            trekkerStore.handleAuthError(errorMessage);
+
+            console.log(`${errorMessage}\n`,e);
         }
     }
-    
 </script>

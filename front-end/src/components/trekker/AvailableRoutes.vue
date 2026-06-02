@@ -42,8 +42,8 @@
                 </tr>
             </tbody>
         </table>
-        <div v-if="toBookTrek" :key="route_id">
-            <BookTreks :route_id="route_id"></BookTreks>
+        <div v-if="toBookTrek">
+            <BookTreks :route_id="route_id" :key="route_id"></BookTreks>
         </div>
     </div>
 </template>
@@ -53,6 +53,7 @@
     import { ref,onMounted } from 'vue';
     import axios from 'axios';
     import BookTreks from './BookTreks.vue';
+    import { useTrekkerStore } from '@/stores/trekkerStore.js';
 
     const allRoutes = ref([]);
     const filteredRoutes = ref([]);
@@ -93,18 +94,24 @@
         toBookTrek.value = true;
     }
 
+    const trekkerStore = useTrekkerStore();
+
     async function fetchRoutes(){
         try{
-            const token = localStorage.getItem("trekker_token");
+            const token = trekkerStore.token;
             const res = await axios.get("http://localhost:5001/api/trekker/trek-routes",{
                 headers:{Authorization:`Bearer ${token}`}
             });
             allRoutes.value = res.data.data;
             filteredRoutes.value = res.data.data;
-            console.log(res.data.message);
+            console.log(res.data.msg);
         }
         catch(e){
-            console.log("error occured while fetching routes\n",e);
+            const errorMessage = e.response?.data?.msg || "";
+
+            trekkerStore.handleAuthError(errorMessage);
+
+            console.log(`${errorMessage}\n`,e);
         }
     }
 

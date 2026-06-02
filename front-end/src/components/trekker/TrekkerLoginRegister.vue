@@ -66,15 +66,19 @@
         try{
             const res = await axios.post("http://localhost:5001/api/trekker/login",loginForm.value)
             const data = res.data;
-            console.log(data.message);
+            console.log(data.msg);
 
             trekkerStore.login(data.token);
             
             loginForm.value.email = "";
             loginForm.value.password = "";
         }
-        catch(error){
-            console.log("Error Occured\n",error)
+        catch(e){
+            const errorMessage = e.response?.data?.msg || "";
+
+            trekkerStore.handleAuthError(errorMessage);
+
+            console.log(`${errorMessage}\n`,e);
         }
     }
 
@@ -82,7 +86,7 @@
         try{
             const res = await axios.post("http://localhost:5001/api/trekker",registerForm.value)
             const data = res.data;
-            console.log(data.message);
+            console.log(data.msg);
             registerForm.value.email = "";
             registerForm.value.password = "";
             registerForm.value.name = "";
@@ -90,8 +94,12 @@
             alert("Register successfull, please login");
             toLogin.value = true;
         }
-        catch(error){
-            console.log("Error Occured\n",error)
+        catch(e){
+            const errorMessage = e.response?.data?.msg || "";
+
+            trekkerStore.handleAuthError(errorMessage);
+
+            console.log(`${errorMessage}\n`,e);
         }
     }
 </script>
