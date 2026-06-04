@@ -1,6 +1,5 @@
 <template>
-    <div>
-        <h2>trekker page live</h2>
+    <div class="container my-5">
         <div v-if="trekkerStore.isTrekkerLoggedIn">
             <TrekkerDash></TrekkerDash>
         </div>
