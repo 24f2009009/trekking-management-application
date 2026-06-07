@@ -228,8 +228,8 @@ def update_status_of_trek():
                 "msg": "can only increase max slots for active treks"
             }), 400
 
-    trek.max_slots += slots
-    trek.available_slots += slots
+        trek.max_slots += slots
+        trek.available_slots += slots
 
     if "status" in data and data.get("status"):
         status = data.get("status").strip()
