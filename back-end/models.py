@@ -28,8 +28,6 @@ class TrekRoutes(db.Model):
     total_kms = db.Column(db.Float, nullable=False)
     description = db.Column(db.String, nullable=False)
     difficulty  = db.Column(db.Enum("easy","moderate","hard"), nullable=False)
-    typical_staff_required = db.Column(db.Integer, nullable=False, default=1)
-    #make changes to the routes that require typical staff required such that can safely remove the column
     status = db.Column(db.Enum("active","inactive"),default="active")
 
     treks = db.relationship("Treks",backref="route",lazy=True)

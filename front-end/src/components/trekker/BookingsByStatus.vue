@@ -37,7 +37,7 @@
                             
                             <div class="col-sm-5 text-sm-end mt-3 mt-sm-0 d-flex flex-column justify-content-center">
                                 <p class="text-muted small mb-1">Total Cost</p>
-                                <h3 class="text-success fw-bold mb-2">${{ booking.trek_total_cost }}</h3>
+                                <h3 class="text-success fw-bold mb-2">₹{{ booking.trek_total_cost }}</h3>
                                 <div>
                                     <span class="badge" :class="paymentBadgeClass(booking.booking_payment_status)">
                                         Payment: {{ booking.booking_payment_status }}

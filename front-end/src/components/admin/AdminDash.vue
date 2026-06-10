@@ -38,35 +38,38 @@
                     <p class="text-muted small fw-bold text-uppercase mb-3 px-2">Core Actions</p>
                     <ul class="nav flex-column gap-1 mb-4">
                         <li class="nav-item">
-                            <router-link to="/admin/add-staff" class="nav-link rounded-3 text-dark custom-nav-link" active-class="active-nav">➕ Add Staff</router-link>
+                            <router-link to="/admin/add-staff" class="nav-link rounded-3 text-dark custom-nav-link" active-class="active-nav">Add Staff</router-link>
                         </li>
                         <li class="nav-item">
-                            <router-link to="/admin/add-trek-route" class="nav-link rounded-3 text-dark custom-nav-link" active-class="active-nav">🗺️ Add Route</router-link>
+                            <router-link to="/admin/add-trek-route" class="nav-link rounded-3 text-dark custom-nav-link" active-class="active-nav">Add Route</router-link>
                         </li>
                         <li class="nav-item">
-                            <router-link to="/admin/assign-treks" class="nav-link rounded-3 text-dark custom-nav-link" active-class="active-nav">🎯 Assign Routes</router-link>
+                            <router-link to="/admin/assign-treks" class="nav-link rounded-3 text-dark custom-nav-link" active-class="active-nav">Assign Routes</router-link>
                         </li>
                         <li class="nav-item">
-                            <router-link to="/admin/approve-treks" class="nav-link rounded-3 text-dark custom-nav-link" active-class="active-nav">✅ Approve Treks</router-link>
+                            <router-link to="/admin/approve-treks" class="nav-link rounded-3 text-dark custom-nav-link" active-class="active-nav">Approve Treks</router-link>
+                        </li>
+                        <li class="nav-item">
+                            <router-link to="/admin/stats" class="nav-link rounded-3 text-dark custom-nav-link" active-class="active-nav">Statistics</router-link>
                         </li>
                     </ul>
 
                     <p class="text-muted small fw-bold text-uppercase mb-3 px-2">Management</p>
                     <ul class="nav flex-column gap-1">
                         <li class="nav-item">
-                            <router-link to="/admin/manage-routes" class="nav-link rounded-3 text-dark custom-nav-link" active-class="active-nav">📍 All Routes</router-link>
+                            <router-link to="/admin/manage-routes" class="nav-link rounded-3 text-dark custom-nav-link" active-class="active-nav">All Routes</router-link>
                         </li>
                         <li class="nav-item">
-                            <router-link to="/admin/manage-treks" class="nav-link rounded-3 text-dark custom-nav-link" active-class="active-nav">🏔️ All Treks</router-link>
+                            <router-link to="/admin/manage-treks" class="nav-link rounded-3 text-dark custom-nav-link" active-class="active-nav">All Treks</router-link>
                         </li>
                         <li class="nav-item">
-                            <router-link to="/admin/manage-staffs" class="nav-link rounded-3 text-dark custom-nav-link" active-class="active-nav">👥 Staff List</router-link>
+                            <router-link to="/admin/manage-staffs" class="nav-link rounded-3 text-dark custom-nav-link" active-class="active-nav">Staff List</router-link>
                         </li>
                         <li class="nav-item">
-                            <router-link to="/admin/manage-trekkers" class="nav-link rounded-3 text-dark custom-nav-link" active-class="active-nav">🎒 Trekkers</router-link>
+                            <router-link to="/admin/manage-trekkers" class="nav-link rounded-3 text-dark custom-nav-link" active-class="active-nav">Trekkers</router-link>
                         </li>
                         <li class="nav-item">
-                            <router-link to="/admin/trek-history" class="nav-link rounded-3 text-dark custom-nav-link" active-class="active-nav">📜 History</router-link>
+                            <router-link to="/admin/trek-history" class="nav-link rounded-3 text-dark custom-nav-link" active-class="active-nav">History</router-link>
                         </li>
                     </ul>
                 </div>

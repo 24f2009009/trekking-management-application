@@ -17,6 +17,7 @@ import TrekkerBookings from '@/components/trekker/TrekkerBookings.vue'
 import ManageStaff from '@/components/admin/ManageStaff.vue'
 import ManageRoutes from '@/components/admin/ManageRoutes.vue'
 import TrekHistory from '@/components/admin/TrekHistory.vue'
+import AdminStats from '@/components/admin/AdminStats.vue'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -32,6 +33,7 @@ const router = createRouter({
       {path:"manage-staffs",component:ManageStaff},
       {path:"manage-routes",component:ManageRoutes},
       {path:"trek-history",component:TrekHistory},
+      {path:"stats",component:AdminStats},
     ]},
     {path:"/staff",component:StaffView,children:[
       {path:"assigned-trek-routes",component:AssignedTrekRoutes},

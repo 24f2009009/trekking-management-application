@@ -5,6 +5,7 @@ from flask import request
 from models import db,Users,Treks,TrekRoutes,Notifications,Bookings,AssignedTreks
 from models import db
 from werkzeug.security import check_password_hash,generate_password_hash
+from sqlalchemy import func
 
 # check done
 @app.route("/api/admin",methods=["GET"])
@@ -12,7 +13,7 @@ from werkzeug.security import check_password_hash,generate_password_hash
 def admin_home():
     if get_jwt().get("role") != "admin":
         return jsonify({
-            "message":"admin access required"
+            "msg":"admin access required"
         }),403
     
     total_treks = Treks.query.count()
@@ -28,7 +29,7 @@ def admin_home():
     }
     
     return jsonify({
-        "message":"admin page live",
+        "msg":"admin page live",
         "data": data
     }),200
 
@@ -42,14 +43,14 @@ def admin_login():
 
     if not email or not password:
         return jsonify({
-            "message":"both email and password required"
+            "msg":"both email and password required"
         }),400
 
     admin = Users.query.filter_by(email=email,role="admin").first()
 
     if not admin or not check_password_hash(admin.password,password):
         return jsonify({
-            "message":"invalid email or password"
+            "msg":"invalid email or password"
         }),401
     
     access_token = create_access_token(
@@ -58,7 +59,7 @@ def admin_login():
     )
     
     return jsonify({
-        "message":"login success",
+        "msg":"login success",
         "token":access_token,
         "data":{
             "email":email,
@@ -73,7 +74,7 @@ def admin_login():
 def add_staff():
     if get_jwt().get("role") != "admin":
         return jsonify({
-            "message":"admin access required"
+            "msg":"admin access required"
         }),403
     
     data = request.get_json()
@@ -84,14 +85,14 @@ def add_staff():
 
     if not all([name,email,phone,password]):
         return jsonify({
-            "message":"missing required fields (name, email, phone, password)"
+            "msg":"missing required fields (name, email, phone, password)"
         }),400
 
     existing_user = Users.query.filter((Users.email == email) | (Users.phone == phone)).first()
     
     if existing_user:
         return jsonify({
-            "message":"staff with this email or phone already exists"
+            "msg":"staff with this email or phone already exists"
         }),409
     
     staff = Users(
@@ -108,11 +109,11 @@ def add_staff():
     except:
         db.session.rollback()
         return jsonify({
-            "message":"an unexpected error occured"
+            "msg":"an unexpected error occured"
         }),500
 
     return jsonify({
-        "message":"staff added with success"
+        "msg":"staff added with success"
     }),201
 
 
@@ -122,7 +123,7 @@ def add_staff():
 def update_staff_details():
     if get_jwt().get("role") != "admin":
         return jsonify({
-            "message":"admin access required"
+            "msg":"admin access required"
         }),403
     
     data = request.get_json() or {}
@@ -130,13 +131,13 @@ def update_staff_details():
 
     if staff_id is None:
         return jsonify({
-            "message": "staff_id field is required"
+            "msg": "staff_id field is required"
         }),400
 
     staff = Users.query.filter_by(id=staff_id, role="staff").first()
     if not staff:
         return jsonify({
-            "message": "staff member not found"
+            "msg": "staff member not found"
         }),404
 
     email = data.get("email")
@@ -149,7 +150,7 @@ def update_staff_details():
         clean_email = email.strip()
         conflict = Users.query.filter(Users.email == clean_email, Users.id != staff.id).first()
         if conflict:
-            return jsonify({ "message": "Email already in use by another user" }),409
+            return jsonify({ "msg": "Email already in use by another user" }),409
         staff.email = clean_email
 
     if name and name.strip():
@@ -159,7 +160,7 @@ def update_staff_details():
         clean_phone = phone.strip()
         conflict = Users.query.filter(Users.phone == clean_phone, Users.id != staff.id).first()
         if conflict:
-            return jsonify({ "message": "Phone number already in use by another user" }),409
+            return jsonify({ "msg": "Phone number already in use by another user" }),409
         staff.phone = clean_phone
 
     if password and password.strip():
@@ -171,7 +172,7 @@ def update_staff_details():
             staff.status = clean_status
         else:
             return jsonify({
-                "message": "invalid status provided"
+                "msg": "invalid status provided"
             }),400
 
     try:
@@ -193,7 +194,7 @@ def update_staff_details():
 def add_trek_route():
     if get_jwt().get("role") != "admin":
         return jsonify({
-            "message":"admin access required"
+            "msg":"admin access required"
         }),403
     
     data = request.get_json()
@@ -206,18 +207,18 @@ def add_trek_route():
 
     if not all([name,location,total_hours,total_kms,description,difficulty]):
         return jsonify({
-            "message":"missing required fields (name, location, total_hours, total_kms, description, difficulty)"
+            "msg":"missing required fields (name, location, total_hours, total_kms, description, difficulty)"
         }),400
 
     if difficulty not in ["easy","moderate","hard"]:
         return jsonify({
-            "message":"invalid difficulty level. must be 'easy', 'moderate', or 'hard'"
+            "msg":"invalid difficulty level. must be 'easy', 'moderate', or 'hard'"
         }),400
 
     existing_route = TrekRoutes.query.filter_by(name=name).first()
     if existing_route:
         return jsonify({
-            "message":"trek with name already exists"
+            "msg":"trek with name already exists"
         }),409
 
     trek_route = TrekRoutes(
@@ -235,11 +236,11 @@ def add_trek_route():
     except:
         db.session.rollback()
         return jsonify({
-            "message":"an unexpected error occurred"
+            "msg":"an unexpected error occurred"
         }),500
     
     return jsonify({
-        "message":"trek route added with success"
+        "msg":"trek route added with success"
     }),201
 
 
@@ -249,7 +250,7 @@ def add_trek_route():
 def update_trek_route():
     if get_jwt().get("role") != "admin":
         return jsonify({
-            "message":"admin access required"
+            "msg":"admin access required"
         }),403
 
     data = request.get_json() or {}
@@ -257,13 +258,13 @@ def update_trek_route():
 
     if route_id is None:
         return jsonify({
-            "message": "route_id field is required"
+            "msg": "route_id field is required"
         }),400
 
     trek_route = TrekRoutes.query.filter_by(id=route_id).first()
     if not trek_route:
         return jsonify({
-            "message": "trek route not found"
+            "msg": "trek route not found"
         }),404
     
     name = data.get("name")
@@ -278,7 +279,7 @@ def update_trek_route():
         clean_name = name.strip()
         conflict = TrekRoutes.query.filter(TrekRoutes.name == clean_name, TrekRoutes.id != trek_route.id).first()
         if conflict:
-            return jsonify({ "message": "a trek route with this name already exists" }),409
+            return jsonify({ "msg": "a trek route with this name already exists" }),409
         trek_route.name = clean_name
     
     if location and location.strip():
@@ -288,13 +289,13 @@ def update_trek_route():
         try:
             trek_route.total_hours = float(total_hours)
         except (ValueError, TypeError):
-            return jsonify({ "message": "total_hours must be a valid number" }),400
+            return jsonify({ "msg": "total_hours must be a valid number" }),400
     
     if total_kms is not None:
         try:
             trek_route.total_kms = float(total_kms)
         except (ValueError, TypeError):
-            return jsonify({ "message": "total_kms must be a valid number" }),400
+            return jsonify({ "msg": "total_kms must be a valid number" }),400
     
     if description and description.strip():
         trek_route.description = description.strip()
@@ -304,25 +305,25 @@ def update_trek_route():
         if clean_difficulty in ["easy", "moderate", "hard"]:
             trek_route.difficulty = clean_difficulty
         else:
-            return jsonify({ "message": "invalid difficulty level. must be 'easy', 'moderate', or 'hard'" }),400
+            return jsonify({ "msg": "invalid difficulty level. must be 'easy', 'moderate', or 'hard'" }),400
 
     if status and status.strip():
         clean_status = status.strip()
         if clean_status in ["active", "inactive"]:
             trek_route.status = clean_status
         else:
-            return jsonify({ "message": "invalid status level. must be 'active' or 'inactive'" }),400
+            return jsonify({ "msg": "invalid status level. must be 'active' or 'inactive'" }),400
     
     try:
         db.session.commit()
     except:
         db.session.rollback()
         return jsonify({
-            "message": "an unexpected error occurred during update."
+            "msg": "an unexpected error occurred during update."
         }),500
     
     return jsonify({
-        "message":"trek route updated with success"
+        "msg":"trek route updated with success"
     }),200
 
 
@@ -332,7 +333,7 @@ def update_trek_route():
 def assign_treks():
     if get_jwt().get("role") != "admin":
         return jsonify({
-            "message":"admin access required"
+            "msg":"admin access required"
         }),403
     
     data = request.get_json()
@@ -341,7 +342,7 @@ def assign_treks():
     
     if staff_id is None or route_id is None:
         return jsonify({
-            "message": "missing required fields (staff_id, route_id)"
+            "msg": "missing required fields (staff_id, route_id)"
         }),400
     
     try:
@@ -349,25 +350,25 @@ def assign_treks():
         route_id = int(route_id)
     except (ValueError, TypeError):
         return jsonify({
-            "message": "staff_id and route_id must be integers"
+            "msg": "staff_id and route_id must be integers"
         }), 400
 
     staff = Users.query.filter_by(id=staff_id, role="staff", status="active").first()
     if not staff:
         return jsonify({
-            "message": "staff not found"
+            "msg": "staff not found"
         }),404
     
     route_exists = TrekRoutes.query.filter_by(id=route_id).first()
     if not route_exists:
         return jsonify({
-            "message": "trek route not found"
+            "msg": "trek route not found"
         }),404
 
     existing_assignment = AssignedTreks.query.filter_by(staff_id=staff_id, route_id=route_id).first()
     if existing_assignment:
         return jsonify({
-            "message": "trek already assigned to the staff"
+            "msg": "trek already assigned to the staff"
         }), 409
 
     assign_trek = AssignedTreks(
@@ -391,11 +392,11 @@ def assign_treks():
     except:
         db.session.rollback()
         return jsonify({
-            "message": "an unexpected error occurred."
+            "msg": "an unexpected error occurred."
         }), 500
     
     return jsonify({
-        "message":"trek assigned with success to staff"
+        "msg":"trek assigned with success to staff"
     }),201
     
 
@@ -405,14 +406,14 @@ def assign_treks():
 def get_all_trek_routes(status):
     if get_jwt().get("role") != "admin":
         return jsonify({
-            "message":"admin access required"
+            "msg":"admin access required"
         }),403
 
     clean_status = status.strip()
     
     if clean_status not in ["all","active","inactive"]:
         return jsonify({
-            "message":"invalid status provided"
+            "msg":"invalid status provided"
         }),400
     
     if clean_status == "all":
@@ -422,7 +423,7 @@ def get_all_trek_routes(status):
     
     if not trek_routes:
         return jsonify({
-            "message":"no trek found"
+            "msg":"no trek found"
         }),404
     
     data = []
@@ -440,7 +441,7 @@ def get_all_trek_routes(status):
         })
     
     return jsonify({
-        "message":"trek routes fetched with success",
+        "msg":"trek routes fetched with success",
         "data":data
     }),200
 
@@ -451,13 +452,13 @@ def get_all_trek_routes(status):
 def get_all_staff_members(status):
     if get_jwt().get("role") != "admin":
         return jsonify({
-            "message":"admin access required"
+            "msg":"admin access required"
         }),403
 
     clean_status = status.strip()
     if clean_status not in ["all", "active", "inactive", "blacklisted"]:
         return jsonify({
-            "message": "invalid status provided"
+            "msg": "invalid status provided"
         }),400
 
     if clean_status == "all":
@@ -467,7 +468,7 @@ def get_all_staff_members(status):
     
     if not staff_members:
         return jsonify({
-            "message": "no staff found"
+            "msg": "no staff found"
         }),404
     
     data = []
@@ -482,7 +483,7 @@ def get_all_staff_members(status):
         })
 
     return jsonify({
-        "message":"staff details fetched with success",
+        "msg":"staff details fetched with success",
         "data":data
     }),200
 
@@ -493,7 +494,7 @@ def get_all_staff_members(status):
 def get_all_treks_by_status(statuses):
     if get_jwt().get("role") != "admin":
         return jsonify({
-            "message":"admin access required"
+            "msg":"admin access required"
         }),403
 
     valid_statuses = {
@@ -510,7 +511,7 @@ def get_all_treks_by_status(statuses):
 
         if invalid:
             return jsonify({
-                "message":"invalid status provided"
+                "msg":"invalid status provided"
             }),400
 
         treks = Treks.query.filter(
@@ -519,7 +520,7 @@ def get_all_treks_by_status(statuses):
 
     if not treks:
         return jsonify({
-            "message":"no trek found"
+            "msg":"no trek found"
         }),404
 
     data = []
@@ -541,7 +542,7 @@ def get_all_treks_by_status(statuses):
         })
 
     return jsonify({
-        "message":"treks fetched with success",
+        "msg":"treks fetched with success",
         "data":data
     }),200
 
@@ -552,7 +553,7 @@ def get_all_treks_by_status(statuses):
 def make_edit_to_the_trek():
     if get_jwt().get("role") != "admin":
         return jsonify({
-            "message":"admin access required"
+            "msg":"admin access required"
         }),403
     
     data = request.get_json()
@@ -561,43 +562,43 @@ def make_edit_to_the_trek():
 
     if not status:
         return jsonify({
-            "message": "status is required"
+            "msg": "status is required"
         }), 400
 
     clean_status = status.strip()
     valid_statuses = {"pending", "approved", "opened", "closed", "completed", "started"}
     if clean_status not in valid_statuses:
         return jsonify({
-            "message": f"Invalid status. Must be one of {list(valid_statuses)}"
+            "msg": f"Invalid status. Must be one of {list(valid_statuses)}"
         }),400
     
     try:
         trek = Treks.query.filter_by(id=int(trek_id)).first()
     except (ValueError, TypeError):
         return jsonify({
-            "message": "Invalid trek_id format"
+            "msg": "Invalid trek_id format"
         }),400
 
     if not trek:
         return jsonify({
-            "message": "trek not found"
+            "msg": "trek not found"
         }),404
     
     if "max_slots" in data:
         try:
             trek.max_slots = int(data.get("max_slots"))
         except (ValueError, TypeError):
-            return jsonify({ "message": "max_slots must be an integer" }),400
+            return jsonify({ "msg": "max_slots must be an integer" }),400
     
     if "total_cost" in data:
         try:
             trek.total_cost = float(data.get("total_cost"))
         except (ValueError, TypeError):
-            return jsonify({ "message": "total_cost must be a float number" }),400
+            return jsonify({ "msg": "total_cost must be a float number" }),400
     
     if not data.get("status"):
         return jsonify({
-            "message":"status is required"
+            "msg":"status is required"
         }),400
 
     # check if i even need this
@@ -623,11 +624,11 @@ def make_edit_to_the_trek():
     except:
         db.session.rollback()
         return jsonify({
-            "message": "An unexpected error occurred."
+            "msg": "An unexpected error occurred."
         }),500
 
     return jsonify({
-        "message":"made edits to the trek with success"
+        "msg":"made edits to the trek with success"
     }),200
 
 
@@ -637,13 +638,13 @@ def make_edit_to_the_trek():
 def get_all_trekkers():
     if get_jwt().get("role") != "admin":
         return jsonify({
-            "message":"admin access required"
+            "msg":"admin access required"
         }),403
     
     trekkers = Users.query.filter_by(role="trekker").all()
     if not trekkers:
         return jsonify({
-            "message":"no trekkers found"
+            "msg":"no trekkers found"
         }),404
 
     data = []
@@ -657,7 +658,7 @@ def get_all_trekkers():
         })
 
     return jsonify({
-        "message":"trekker details fetched with success",
+        "msg":"trekker details fetched with success",
         "data":data
     }),200
 
@@ -668,7 +669,7 @@ def get_all_trekkers():
 def update_status_of_trekkers():
     if get_jwt().get("role") != "admin":
         return jsonify({
-            "message":"admin access required"
+            "msg":"admin access required"
         }),403
     
     data = request.get_json() or {}
@@ -677,26 +678,26 @@ def update_status_of_trekkers():
 
     if not status or trekker_id is None:
         return jsonify({
-            "message": "status and trekker_id fields are required"
+            "msg": "status and trekker_id fields are required"
         }),400
     
     clean_status = status.strip()
     valid_statuses = {"active", "inactive", "blacklisted"}
     if clean_status not in valid_statuses:
         return jsonify({
-            "message": "invalid status provided"
+            "msg": "invalid status provided"
         }), 400
 
     try:
         trekker = Users.query.filter_by(id=int(trekker_id), role="trekker").first()
     except (ValueError, TypeError):
         return jsonify({
-            "message": "Invalid trek_id format"
+            "msg": "Invalid trek_id format"
         }),400
 
     if not trekker:
         return jsonify({
-            "message": "trekker not found"
+            "msg": "trekker not found"
         }), 404
 
     trekker.status = clean_status
@@ -715,11 +716,11 @@ def update_status_of_trekkers():
     except Exception:
         db.session.rollback()
         return jsonify({
-            "message": "an unexpected database error occurred."
+            "msg": "an unexpected database error occurred."
         }),500
     
     return jsonify({
-        "message":"status of trekker updated with success"
+        "msg":"status of trekker updated with success"
     }),200
 
 
@@ -729,13 +730,13 @@ def update_status_of_trekkers():
 def get_all_bookings_with_trek_id(trek_id):
     if get_jwt().get("role") != "admin":
         return jsonify({
-            "message":"admin access required"
+            "msg":"admin access required"
         }),403
     
     bookings = Bookings.query.filter_by(trek_id=trek_id).all()
     if  not bookings:
         return jsonify({
-            "message":"no booking found"
+            "msg":"no booking found"
         }),404
 
     data = []
@@ -753,6 +754,124 @@ def get_all_bookings_with_trek_id(trek_id):
         })
 
     return jsonify({
-        "message":"bookings fetched with success",
+        "msg":"bookings fetched with success",
         "data":data
     }),200
+
+
+# check done
+@app.route("/api/admin/stats", methods=["GET"])
+@jwt_required()
+def get_admin_stats():
+    if get_jwt().get("role") != "admin":
+        return jsonify({
+            "message": "admin access required"
+        }), 403
+
+    try:
+        total_revenue = db.session.query(func.sum(Treks.total_cost))\
+            .join(Bookings, Bookings.trek_id == Treks.id)\
+            .filter(Bookings.payment_status == 'paid').scalar() or 0.0
+
+        active_treks_count = Treks.query.filter(Treks.status.in_(['opened', 'started'])).count()
+        total_users_count = Users.query.count() - 1
+        
+        pending_actions = Treks.query.filter_by(status='pending').count() + \
+                          Bookings.query.filter_by(payment_status='pending').count()
+
+        # Bookings Over Time (Line Chart)
+        bookings_time_query = db.session.query(
+            func.date(Bookings.booking_date).label('date'),
+            func.count(Bookings.id).label('count')
+        ).group_by(func.date(Bookings.booking_date)).order_by('date').all()
+        
+        bookings_over_time = {
+            "labels": [str(row.date) for row in bookings_time_query],
+            "values": [row.count for row in bookings_time_query]
+        }
+
+        # Payment Status Distribution (Doughnut Chart)
+        payment_status_query = db.session.query(
+            Bookings.payment_status, 
+            func.count(Bookings.id)
+        ).group_by(Bookings.payment_status).all()
+        
+        payment_status_dist = {
+            "labels": [row[0] for row in payment_status_query],
+            "values": [row[1] for row in payment_status_query]
+        }
+
+        # Booking Status Overview (Pie Chart)
+        booking_status_query = db.session.query(
+            Bookings.status, 
+            func.count(Bookings.id)
+        ).group_by(Bookings.status).all()
+
+        booking_status_overview = {
+            "labels": [row[0].capitalize() for row in booking_status_query],
+            "values": [row[1] for row in booking_status_query]
+        }
+
+        # Most Popular Routes (Bar Chart)
+        popular_routes_query = db.session.query(
+            TrekRoutes.name, 
+            func.count(Bookings.id)
+        ).join(Treks, TrekRoutes.id == Treks.route_id)\
+         .join(Bookings, Treks.id == Bookings.trek_id)\
+         .group_by(TrekRoutes.name)\
+         .order_by(func.count(Bookings.id).desc()).limit(10).all()
+
+        most_popular_routes = {
+            "labels": [row[0] for row in popular_routes_query],
+            "values": [row[1] for row in popular_routes_query]
+        }
+
+        # User Base Breakdown (Doughnut Chart)
+        user_roles_query = db.session.query(
+            Users.role, 
+            func.count(Users.id)
+        ).group_by(Users.role).all()
+
+        user_base_breakdown = {
+            "labels": [row[0].capitalize() for row in user_roles_query],
+            "values": [row[1] for row in user_roles_query]
+        }
+
+        # Staff Workload (Horizontal Bar Chart)
+        staff_workload_query = db.session.query(
+            Users.name, 
+            Users.active_assignments
+        ).filter(Users.role.in_(['staff'])).all()
+
+        staff_workload = {
+            "labels": [row[0] for row in staff_workload_query],
+            "values": [row[1] for row in staff_workload_query]
+        }
+
+        # Assemble the data payload
+        data = {
+            "kpis": {
+                "total_revenue": total_revenue,
+                "active_treks": active_treks_count,
+                "total_users": total_users_count,
+                "pending_actions": pending_actions
+            },
+            "charts": {
+                "bookings_over_time": bookings_over_time,
+                "payment_status_dist": payment_status_dist,
+                "booking_status_overview": booking_status_overview,
+                "most_popular_routes": most_popular_routes,
+                "user_base_breakdown": user_base_breakdown,
+                "staff_workload": staff_workload
+            }
+        }
+
+        return jsonify({
+            "msg": "stats for admin fetched with success",
+            "data": data
+        }), 200
+
+    except Exception:
+        return jsonify({
+            "msg": "an error occurred while fetching stats",
+        }), 500
