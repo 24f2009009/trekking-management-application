@@ -4,20 +4,30 @@
         <div :class="isPanelOpen ? 'col-lg-7' : 'col-12'" class="transition-col mb-4">
             
             <div class="card border-0 green-shadow rounded-4">
-                <div class="card-header bg-white border-bottom p-4 rounded-top-4 d-flex justify-content-between align-items-center">
+                
+                <div class="card-header bg-white border-bottom-0 p-4 rounded-top-4 d-flex justify-content-between align-items-center">
                     <h4 class="text-success fw-bold mb-0">
-                        <span class="me-2">📋</span> Trek Management
+                       Trek Management
                     </h4>
                     <span class="badge bg-success-subtle text-success rounded-pill px-3 py-2">
-                        {{ treks.length }} Treks
+                        {{ treks.length }} {{ currentTab.toUpperCase() }}
                     </span>
+                </div>
+
+                <div class="bg-light p-3 border-bottom border-top d-flex gap-2 overflow-x-auto filter-bar">
+                    <button v-for="tab in availableTabs" :key="tab"
+                            @click="switchTab(tab)"
+                            class="btn btn-sm rounded-pill fw-bold px-4 text-nowrap transition-btn"
+                            :class="currentTab === tab ? 'btn-success shadow-sm' : 'btn-outline-secondary'">
+                        {{ tab.toUpperCase() }}
+                    </button>
                 </div>
 
                 <div class="card-body p-0">
                     
                     <div v-if="treks.length === 0" class="p-5 text-center text-muted">
                         <div class="fs-2 mb-2">🏔️</div>
-                        <p class="mb-0">No active treks found pending your action.</p>
+                        <p class="mb-0">No treks currently in <strong>{{ currentTab }}</strong> status.</p>
                     </div>
 
                     <div class="list-group list-group-flush rounded-bottom-4">
@@ -45,7 +55,7 @@
                             <div class="row g-2 mb-3 bg-white p-3 rounded-3 border">
                                 <div class="col-sm-6">
                                     <p class="text-muted small mb-1">Schedule</p>
-                                    <p class="fw-bold small mb-0">{{ trek.start_date }} <br>to {{ trek.end_date }}</p>
+                                    <p class="fw-bold small mb-0">{{ formatDate(trek.start_date) }} <br>to {{ formatDate(trek.end_date) }}</p>
                                 </div>
                                 <div class="col-sm-6">
                                     <p class="text-muted small mb-1">Booking Status</p>
@@ -130,7 +140,7 @@
 </template>
 
 <script setup>
-    import { ref,onMounted,computed } from 'vue';
+    import { ref, onMounted, computed } from 'vue';
     import axios from 'axios';
     import BookersList from './BookersList.vue';
     import IncreaseTrekSlots from './IncreaseTrekSlots.vue';
@@ -141,7 +151,16 @@
     const toIncreaseSlots = ref(false);
     const trek_id = ref(null);
 
+    const availableTabs = ['pending', 'approved', 'opened', 'started', 'completed', 'closed'];
+    const currentTab = ref('pending'); 
+
     const isPanelOpen = computed(() => seeList.value || toIncreaseSlots.value);
+
+    function switchTab(tab) {
+        currentTab.value = tab;
+        closePanel(); 
+        fetchTreks();
+    }
 
     function increaseSlots(id){
         trek_id.value = id;
@@ -178,25 +197,32 @@
         return 'text-bg-secondary';
     }
 
+    const formatDate = (dateStr) =>
+        new Date(dateStr).toLocaleString("en-IN", {
+            timeZone: "Asia/Kolkata",
+            dateStyle: "medium",
+            timeStyle: "short"
+    });
+
     const staffStore = useStaffStore();
     
-    async function updateTrekStatus(id,status){
+    async function updateTrekStatus(id, status){
         try{
            const token = staffStore.token;
            const res = await axios.patch("http://localhost:5001/api/staff/treks",{
-            "trek_id":id,
-            "status":status
+            "trek_id": id,
+            "status": status
            },{
-            headers:{Authorization:`Bearer ${token}`}
+            headers: { Authorization:`Bearer ${token}` }
            });
            console.log(res.data.msg);
+           
            fetchTreks();
+           if (trek_id.value === id) closePanel();
         }   
         catch(e){
             const errorMessage = e.response?.data?.msg || "";
-
             staffStore.handleAuthError(errorMessage);
-
             console.log(`${errorMessage}`,e);
         }
     }
@@ -204,27 +230,35 @@
     async function fetchTreks(){
         try{
            const token = staffStore.token;
-           const res = await axios.get("http://localhost:5001/api/staff/treks/all",{
-            headers:{Authorization:`Bearer ${token}`}
+           const res = await axios.get(`http://localhost:5001/api/staff/treks/${currentTab.value}`, {
+            headers: { Authorization:`Bearer ${token}` }
            });
            treks.value = res.data.data;
            console.log(res.data.msg);
         }   
         catch(e){
             const errorMessage = e.response?.data?.msg || "";
-
             staffStore.handleAuthError(errorMessage);
-
             console.log(`${errorMessage}`,e);
         }
     }
 
-    onMounted(
-        fetchTreks
-    )
+    onMounted(fetchTreks);
 </script>
 
 <style scoped>
+.filter-bar {
+    -ms-overflow-style: none;  
+    scrollbar-width: none;  
+}
+.filter-bar::-webkit-scrollbar { 
+    display: none; 
+}
+
+.transition-btn {
+    transition: all 0.2s ease-in-out;
+}
+
 .green-shadow {
     box-shadow: 0 0.5rem 1rem rgba(25, 135, 84, 0.15) !important;
     transition: box-shadow 0.3s ease-in-out, transform 0.3s ease-in-out;

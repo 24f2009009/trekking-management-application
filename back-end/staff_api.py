@@ -324,10 +324,10 @@ def get_treks_by_status(status):
     staff_id = int(get_jwt_identity())
 
     if clean_status == "all":
-        treks = Treks.query.filter_by(created_by=staff_id).all()
+        treks = Treks.query.filter_by(created_by=staff_id).order_by(Treks.start_date.desc()).all()
     else:
         treks = Treks.query.filter_by(created_by=staff_id,
-                                      status=clean_status).all()
+                                      status=clean_status).order_by(Treks.start_date.desc()).all()
     
     if not treks:
         return jsonify({
@@ -345,8 +345,8 @@ def get_treks_by_status(status):
             "total_hours":route.total_hours,
             "total_kms":route.total_kms,
             "difficulty":route.difficulty,
-            "start_date":trek.start_date,
-            "end_date":trek.end_date,
+            "start_date":trek.start_date.replace(tzinfo=UTC).isoformat(),
+            "end_date":trek.end_date.replace(tzinfo=UTC).isoformat(),
             "max_slots":trek.max_slots,
             "total_cost":trek.total_cost,
             "status":trek.status,

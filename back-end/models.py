@@ -13,7 +13,6 @@ class Users(db.Model):
     phone = db.Column(db.String, unique=True, nullable=False)
     password = db.Column(db.String, nullable=False)
     active_assignments = db.Column(db.Integer, nullable=False, default=0)
-    #make change to the route if not already that acitve assignment means number of routes assigned by the admin to an employee
     created_at = db.Column(db.DateTime, nullable=False, default=lambda: datetime.now(UTC))
     status = db.Column(db.Enum("active","inactive","blacklisted"), default="active")
     role = db.Column(db.Enum("trekker","admin","staff"),nullable=False)
