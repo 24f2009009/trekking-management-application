@@ -5,6 +5,7 @@ from flask import request
 from models import db,Users,Treks,TrekRoutes,Notifications,Bookings,AssignedTreks
 from models import db
 from werkzeug.security import check_password_hash,generate_password_hash
+from datetime import UTC
 
 
 # check done
@@ -215,8 +216,8 @@ def get_all_available_treks(id):
         data.append({
             "trek_id":trek.id,
            "route_id":trek.route_id,
-           "start_date":trek.start_date,
-           "end_date":trek.end_date,
+           "start_date":trek.start_date.replace(tzinfo=UTC).isoformat(),
+           "end_date":trek.end_date.replace(tzinfo=UTC).isoformat(),
            "available_slots":trek.available_slots,
            "total_cost":trek.total_cost
         })
@@ -345,10 +346,10 @@ def get_all_bookings_by_status(status):
             "route_total_kms":route.total_kms,
             "route_description":route.description,
             "route_difficulty":route.difficulty,
-            "trek_start_date":trek.start_date,
-            "trek_end_date":trek.end_date,
+            "trek_start_date":trek.start_date.replace(tzinfo=UTC).isoformat(),
+            "trek_end_date":trek.end_date.replace(tzinfo=UTC).isoformat(),
             "trek_total_cost":trek.total_cost,
-            "booking_date":booking.booking_date,
+            "booking_date":booking.booking_date.replace(tzinfo=UTC).isoformat(),
             "booking_status":booking.status,
             "booking_payment_status":booking.payment_status
         })

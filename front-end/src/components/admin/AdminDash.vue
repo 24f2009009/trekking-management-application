@@ -68,9 +68,6 @@
                         <li class="nav-item">
                             <router-link to="/admin/manage-trekkers" class="nav-link rounded-3 text-dark custom-nav-link" active-class="active-nav">Trekkers</router-link>
                         </li>
-                        <li class="nav-item">
-                            <router-link to="/admin/trek-history" class="nav-link rounded-3 text-dark custom-nav-link" active-class="active-nav">History</router-link>
-                        </li>
                     </ul>
                 </div>
             </aside>

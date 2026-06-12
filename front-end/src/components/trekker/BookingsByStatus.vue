@@ -52,14 +52,14 @@
                             <div>
                                 <p class="text-muted small mb-1">Trek Dates</p>
                                 <p class="fw-bold mb-0 text-dark">
-                                    {{ booking.trek_start_date }} 
+                                    {{ formatDate(booking.trek_start_date) }} 
                                     <span class="text-muted mx-1">to</span> 
-                                    {{ booking.trek_end_date }}
+                                    {{ formatDate(booking.trek_end_date) }}
                                 </p>
                             </div>
                             <div class="text-end">
                                 <p class="text-muted small mb-1">Booked On</p>
-                                <p class="small text-secondary mb-0">{{ booking.booking_date }}</p>
+                                <p class="small text-secondary mb-0">{{ formatDate(booking.booking_date) }}</p>
                             </div>
                         </div>
                     </div>
@@ -100,6 +100,13 @@
         if (p === 'refunded') return 'text-bg-info';
         return 'bg-light text-dark border';
     }
+
+    const formatDate = (dateStr) =>
+        new Date(dateStr).toLocaleString("en-IN", {
+            timeZone: "Asia/Kolkata",
+            dateStyle: "medium",
+            timeStyle: "short"
+    });
 
     async function fetchBookings() {
         try{

@@ -45,7 +45,7 @@
                 </div>
 
                 <div class="col-6">
-                    <label for="status" class="form-label fw-bold text-dark small">System Status</label>
+                    <label for="status" class="form-label fw-bold text-dark small">Status</label>
                     <select id="status" class="form-select rounded-3 bg-light border-0 custom-select-focus" 
                             v-model="sendform.status" required>
                         <option value="active">✅ Active</option>

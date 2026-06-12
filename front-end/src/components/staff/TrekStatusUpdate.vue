@@ -237,6 +237,7 @@
            console.log(res.data.msg);
         }   
         catch(e){
+            treks.value = [];
             const errorMessage = e.response?.data?.msg || "";
             staffStore.handleAuthError(errorMessage);
             console.log(`${errorMessage}`,e);

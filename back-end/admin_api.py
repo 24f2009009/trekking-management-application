@@ -6,6 +6,7 @@ from models import db,Users,Treks,TrekRoutes,Notifications,Bookings,AssignedTrek
 from models import db
 from werkzeug.security import check_password_hash,generate_password_hash
 from sqlalchemy import func
+from datetime import UTC
 
 # check done
 @app.route("/api/admin",methods=["GET"])
@@ -516,7 +517,7 @@ def get_all_treks_by_status(statuses):
 
         treks = Treks.query.filter(
             Treks.status.in_(status_list)
-        ).all()
+        ).order_by(Treks.start_date.desc()).all()
 
     if not treks:
         return jsonify({
@@ -538,7 +539,9 @@ def get_all_treks_by_status(statuses):
             "creator_name":creator.name,
             "creator_email":creator.email,
             "creator_phone":creator.phone,
-            "status":trek.status
+            "status":trek.status,
+            "start_date":trek.start_date.replace(tzinfo=UTC).isoformat(),
+            "end_date":trek.end_date.replace(tzinfo=UTC).isoformat()
         })
 
     return jsonify({

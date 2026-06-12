@@ -15,7 +15,7 @@
                         
                         <div class="d-flex justify-content-between align-items-center mb-2">
                             <h6 class="fw-bold mb-0 text-dark">
-                                🗓️ {{ trek.start_date }} <span class="text-muted mx-1">to</span> {{ trek.end_date }}
+                                🗓️ {{ formatDate(trek.start_date) }} <span class="text-muted mx-1">to</span> {{ formatDate(trek.end_date) }}
                             </h6>
                             <span class="badge bg-success-subtle text-success rounded-pill px-2 py-1">
                                 {{ trek.available_slots }} slots left
@@ -46,7 +46,7 @@
             <div class="card bg-success text-white rounded-4 border-0 mb-4 shadow-sm">
                 <div class="card-body p-3">
                     <p class="small mb-1 text-white-50">Selected Dates</p>
-                    <h6 class="fw-bold mb-2">{{ selectedTrek?.start_date }} to {{ selectedTrek?.end_date }}</h6>
+                    <h6 class="fw-bold mb-2">{{ formatDate(selectedTrek?.start_date) }} to {{ formatDate(selectedTrek?.end_date) }}</h6>
                     <div class="d-flex justify-content-between align-items-end mt-3">
                         <span class="small text-white-50">Total Amount</span>
                         <span class="fs-4 fw-bold">₹{{ selectedTrek?.total_cost }}</span>
@@ -106,6 +106,13 @@
         selectedTrek.value = null;
         trek_id.value = null;
     }
+
+    const formatDate = (dateStr) =>
+        new Date(dateStr).toLocaleString("en-IN", {
+            timeZone: "Asia/Kolkata",
+            dateStyle: "medium",
+            timeStyle: "short"
+    });
 
     async function commitBooking(){
         try{

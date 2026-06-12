@@ -41,9 +41,20 @@
                                     <p class="text-muted small mb-0">{{ trek.max_slots }} Slots Proposed</p>
                                 </div>
                             </div>
+
+                            <div class="row g-2 mb-3 bg-light p-3 rounded-3 border">
+                                <div class="col-sm-6">
+                                    <p class="text-muted small fw-bold mb-1">PROPOSED DEPARTURE</p>
+                                    <p class="fw-bold small mb-0 text-dark">{{ formatDate(trek.start_date) }}</p>
+                                </div>
+                                <div class="col-sm-6">
+                                    <p class="text-muted small fw-bold mb-1">ESTIMATED RETURN</p>
+                                    <p class="fw-bold small mb-0 text-dark">{{ formatDate(trek.end_date) }}</p>
+                                </div>
+                            </div>
                             
                             <div class="bg-light rounded-3 p-3 mb-3 border">
-                                <p class="text-muted small fw-bold mb-2 text-uppercase" style="font-size: 0.7rem;">Proposed By Staff</p>
+                                <p class="text-muted small fw-bold mb-2 text-uppercase">Proposed By Staff</p>
                                 <div class="d-flex flex-column flex-sm-row justify-content-between gap-2">
                                     <div class="fw-bold text-dark">
                                         {{ trek.creator_name }}
@@ -105,7 +116,7 @@
 </template>
 
 <script setup>
-    import { ref,onMounted } from 'vue';
+    import { ref, onMounted } from 'vue';
     import axios from 'axios';
     import TrekNeedEdit from './TrekNeedEdit.vue';
     import { useAdminStore } from '@/stores/adminStore.js';
@@ -117,7 +128,7 @@
     const total_cost = ref(null);
     const toEdit = ref(false);
 
-    function makeEdit(id,slots,cost){
+    function makeEdit(id, slots, cost){
         trek_id.value = id;
         max_slots.value = slots;
         total_cost.value = cost;
@@ -143,51 +154,52 @@
         return 'text-bg-primary';
     }
 
+    const formatDate = (dateStr) => {
+        return new Date(dateStr).toLocaleString("en-IN", {
+            timeZone: "Asia/Kolkata",
+            dateStyle: "medium",
+            timeStyle: "short"
+        });
+    };
+
     const adminStore = useAdminStore();
      
     async function fetchTreksNeedApproval(){
-        try{
+        try {
             const token = adminStore.token;
-            const res = await axios.get("http://localhost:5001/api/admin/treks/pending",{
-                headers:{Authorization:`Bearer ${token}`}
+            const res = await axios.get("http://localhost:5001/api/admin/treks/pending", {
+                headers:{ Authorization: `Bearer ${token}` }
             });
             treks.value = res.data.data;
             console.log(res.data.message);
         }
-        catch(e){
+        catch(e) {
             const errorMessage = e.response?.data?.msg || "";
-
             adminStore.handleAuthError(errorMessage);
-
-            console.log(`${errorMessage}\n`,e);
+            console.log(`${errorMessage}\n`, e);
         }
      }
 
-     async function commitEdit(status,id){
+     async function commitEdit(status, id){
         if (status === 'closed' && !confirm("Are you sure you want to reject and close this proposal?")) return;
 
-        try{
+        try {
             const token = adminStore.token;
-            const res = await axios.patch("http://localhost:5001/api/admin/treks",{trek_id:id,status:status},{
-                headers:{Authorization:`Bearer ${token}`}
+            const res = await axios.patch("http://localhost:5001/api/admin/treks", { trek_id: id, status: status }, {
+                headers:{ Authorization: `Bearer ${token}` }
             });
             console.log(res.data.message);
             fetchTreksNeedApproval();
-            if (trek_id.value === id) closePanel(); // Close panel if they rejected the one they were editing
+            if (trek_id.value === id) closePanel();
         }
-        catch(e){
+        catch(e) {
             const errorMessage = e.response?.data?.msg || "";
-
             adminStore.handleAuthError(errorMessage);
-
-            console.log(`${errorMessage}\n`,e);
+            console.log(`${errorMessage}\n`, e);
         }
     }
 
-     onMounted(
-        fetchTreksNeedApproval
-     )
-
+     onMounted(fetchTreksNeedApproval);
 </script>
 
 <style scoped>
