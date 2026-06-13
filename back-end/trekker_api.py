@@ -1,8 +1,8 @@
 from flask import jsonify
 from flask_jwt_extended import create_access_token,get_jwt,get_jwt_identity,jwt_required
-from app import app
+from app import app,cache
 from flask import request
-from models import db,Users,Treks,TrekRoutes,Notifications,Bookings,AssignedTreks
+from models import db,Users,Treks,TrekRoutes,Notifications,Bookings
 from models import db
 from werkzeug.security import check_password_hash,generate_password_hash
 from datetime import UTC
@@ -166,6 +166,7 @@ def trekker_login():
 # check done
 @app.route("/api/trekker/trek-routes",methods=["GET"])
 @jwt_required()
+@cache.cached(timeout=60)
 def get_all_available_routes():
     if get_jwt().get("role") != "trekker":
         return jsonify({
@@ -311,6 +312,7 @@ def make_a_booking():
 # check done
 @app.route("/api/trekker/bookings/<status>",methods=["GET"])
 @jwt_required()
+@cache.cached(timeout=60)
 def get_all_bookings_by_status(status):
     if get_jwt().get("role") != "trekker":
         return jsonify({
@@ -358,3 +360,27 @@ def get_all_bookings_by_status(status):
         "msg":"bookings fetched with success",
         "data":data
     }),200
+
+
+@app.route("/api/trekker/report",methods=["GET"])
+@jwt_required()
+@cache.cached(timeout=60)
+def get_report():
+    if get_jwt().get("role") != "trekker":
+        return jsonify({
+            "msg":"trekker access required"
+        }),403
+
+    user_id = int(get_jwt_identity())
+    from tasks import export_booking_data
+
+    try:
+        export_booking_data.delay(user_id)
+
+        return jsonify({
+            "msg":"data exported successfully"
+        }),202
+    except:
+        return jsonify({
+            "msg":"unexpected error occured"
+        }),500

@@ -16,7 +16,6 @@ import ManageAllTreks from '@/components/admin/ManageAllTreks.vue'
 import TrekkerBookings from '@/components/trekker/TrekkerBookings.vue'
 import ManageStaff from '@/components/admin/ManageStaff.vue'
 import ManageRoutes from '@/components/admin/ManageRoutes.vue'
-import TrekHistory from '@/components/admin/TrekHistory.vue'
 import AdminStats from '@/components/admin/AdminStats.vue'
 
 const router = createRouter({
@@ -32,7 +31,6 @@ const router = createRouter({
       {path:"manage-treks",component:ManageAllTreks},
       {path:"manage-staffs",component:ManageStaff},
       {path:"manage-routes",component:ManageRoutes},
-      {path:"trek-history",component:TrekHistory},
       {path:"stats",component:AdminStats},
     ]},
     {path:"/staff",component:StaffView,children:[

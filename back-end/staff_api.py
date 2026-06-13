@@ -1,6 +1,6 @@
 from flask import jsonify
 from flask_jwt_extended import create_access_token,get_jwt,get_jwt_identity,jwt_required
-from app import app
+from app import app,cache
 from flask import request
 from models import db,Users,Treks,TrekRoutes,Notifications,Bookings,AssignedTreks
 from models import db
@@ -12,6 +12,7 @@ from staff_methods import is_trek_conflicting
 # check done
 @app.route("/api/staff",methods=["GET"])
 @jwt_required()
+@cache.cached(timeout=60)
 def get_staff_home_data():
     if get_jwt().get("role") != "staff":
         return jsonify({
@@ -69,6 +70,7 @@ def staff_login():
 #check done
 @app.route("/api/staff/assigned-treks",methods=["GET"])
 @jwt_required()
+@cache.cached(timeout=60)
 def get_all_assigned_treks():
     if get_jwt().get("role") != "staff":
         return jsonify({
@@ -308,6 +310,7 @@ def update_status_of_trek():
 #check done
 @app.route("/api/staff/treks/<status>",methods=["GET"])
 @jwt_required()
+@cache.cached(timeout=15)
 def get_treks_by_status(status):
     if get_jwt().get("role") != "staff":
         return jsonify({
@@ -362,6 +365,7 @@ def get_treks_by_status(status):
 #check done
 @app.route("/api/staff/bookings/<int:trek_id>",methods=["GET"])
 @jwt_required()
+@cache.cached(timeout=30)
 def get_all_bookings_for_a_trek(trek_id):
     if get_jwt().get("role") != "staff":
         return jsonify({
