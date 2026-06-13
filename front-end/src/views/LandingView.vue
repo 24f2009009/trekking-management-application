@@ -12,6 +12,10 @@
                 </p>
             </div>
 
+            <div class="d-flex justify-content-center mb-5">
+                <InstallButton></InstallButton>
+            </div>
+
             <div class="row g-4 justify-content-center align-items-stretch">
                 
                 <div class="col-12 col-md-4">
@@ -67,6 +71,7 @@
 </template>
 
 <script setup>
+import InstallButton from '@/components/InstallButton.vue';
 </script>
 
 <style scoped>
