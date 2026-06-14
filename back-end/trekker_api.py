@@ -11,6 +11,7 @@ from datetime import UTC
 # check done
 @app.route("/api/trekker",methods=["GET"])
 @jwt_required()
+@cache.cached(timeout=60)
 def get_some_trekker_data():
     if get_jwt().get("role") != "trekker":
         return jsonify({
@@ -166,7 +167,6 @@ def trekker_login():
 # check done
 @app.route("/api/trekker/trek-routes",methods=["GET"])
 @jwt_required()
-@cache.cached(timeout=60)
 def get_all_available_routes():
     if get_jwt().get("role") != "trekker":
         return jsonify({
@@ -312,7 +312,7 @@ def make_a_booking():
 # check done
 @app.route("/api/trekker/bookings/<status>",methods=["GET"])
 @jwt_required()
-@cache.cached(timeout=60)
+@cache.cached(timeout=30)
 def get_all_bookings_by_status(status):
     if get_jwt().get("role") != "trekker":
         return jsonify({

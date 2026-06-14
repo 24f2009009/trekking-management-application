@@ -405,7 +405,6 @@ def assign_treks():
 # check done
 @app.route("/api/admin/trek-routes/<status>",methods=["GET"])
 @jwt_required()
-@cache.cached(timeout=60)
 def get_all_trek_routes(status):
     if get_jwt().get("role") != "admin":
         return jsonify({
@@ -452,7 +451,6 @@ def get_all_trek_routes(status):
 # check done
 @app.route("/api/admin/staff/<status>",methods=["GET"])
 @jwt_required()
-@cache.cached(timeout=60)
 def get_all_staff_members(status):
     if get_jwt().get("role") != "admin":
         return jsonify({
@@ -495,7 +493,6 @@ def get_all_staff_members(status):
 #check done
 @app.route("/api/admin/treks/<statuses>",methods=["GET"])
 @jwt_required()
-@cache.cached(timeout=15)
 def get_all_treks_by_status(statuses):
     if get_jwt().get("role") != "admin":
         return jsonify({
@@ -594,6 +591,7 @@ def make_edit_to_the_trek():
     if "max_slots" in data:
         try:
             trek.max_slots = int(data.get("max_slots"))
+            trek.available_slots = int(data.get("max_slots"))
         except (ValueError, TypeError):
             return jsonify({ "msg": "max_slots must be an integer" }),400
     
@@ -642,7 +640,6 @@ def make_edit_to_the_trek():
 # check done
 @app.route("/api/admin/trekkers",methods=["GET"])
 @jwt_required()
-@cache.cached(timeout=30)
 def get_all_trekkers():
     if get_jwt().get("role") != "admin":
         return jsonify({
@@ -735,7 +732,6 @@ def update_status_of_trekkers():
 #check done
 @app.route("/api/admin/bookings/<int:trek_id>",methods=["GET"])
 @jwt_required()
-@cache.cached(timeout=30)
 def get_all_bookings_with_trek_id(trek_id):
     if get_jwt().get("role") != "admin":
         return jsonify({

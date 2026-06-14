@@ -42,6 +42,12 @@
                                 Pay: {{ booker.payment_status }}
                             </span>
                             
+                            <button v-if="booker.payment_status == 'pending'" 
+                            @click="confirmPayment(booker.booking_id)" 
+                            class="btn btn-sm btn-outline-success rounded-pill px-3 py-1 me-1 fw-bold cancel-btn">
+                                Payment Done
+                            </button>
+                            
                             <button v-if="booker.booking_status === 'booked'" 
                                     @click="cancelBooking(booker.booking_id)" 
                                     class="btn btn-sm btn-outline-danger rounded-pill px-3 py-1 fw-bold cancel-btn">
@@ -90,6 +96,24 @@
         if (p === 'pending') return 'text-bg-warning';
         if (p === 'refunded') return 'text-bg-info';
         return 'bg-light text-dark border';
+    }
+
+    async function confirmPayment(id){
+        if(!confirm("Are you sure you want to mark payment done?")) return;
+
+        try {
+            const token = staffStore.token;
+            const res = await axios.patch("http://localhost:5001/api/staff/payment-done", { booking_id: id }, {
+                headers: { Authorization: `Bearer ${token}` }
+            });
+            console.log(res.data.msg);
+            fetchBookers();
+        }
+        catch(e) {
+            const errorMessage = e.response?.data?.msg || "";
+            staffStore.handleAuthError(errorMessage);
+            console.log(`${errorMessage}\n`, e);
+        }
     }
 
     async function cancelBooking(id){

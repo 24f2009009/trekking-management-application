@@ -22,7 +22,7 @@ const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
     {path:"/",component:LandingView},
-    {path:"/admin",component:AdminView, children:[
+    {path:"/admin",component:AdminView,meta:{title:"Admin Portal"},children:[
       {path:"add-staff",component:AddStaff},
       {path:"add-trek-route",component:AddTrekRoute},
       {path:"assign-treks",component:AssignTrekRoutes},
@@ -33,16 +33,20 @@ const router = createRouter({
       {path:"manage-routes",component:ManageRoutes},
       {path:"stats",component:AdminStats},
     ]},
-    {path:"/staff",component:StaffView,children:[
+    {path:"/staff",component:StaffView,meta:{title:"Staff Portal"},children:[
       {path:"assigned-trek-routes",component:AssignedTrekRoutes},
       {path:"update-trek-status",component:TrekStatusUpdate}
     ]},
-    {path:"/trekker",component:TrekkerView,children:[
+    {path:"/trekker",component:TrekkerView,meta: {title:"Trekker Portal"},children:[
       {path:"update",component:UpdateTrekker},
       {path:"browse-routes",component:AvailableRoutes},
       {path:"bookings",component:TrekkerBookings}
     ]}
   ],
+})
+
+router.afterEach((to) => {
+  document.title = to.meta.title || 'Trek App'
 })
 
 export default router

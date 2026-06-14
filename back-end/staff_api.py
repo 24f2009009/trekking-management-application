@@ -70,7 +70,7 @@ def staff_login():
 #check done
 @app.route("/api/staff/assigned-treks",methods=["GET"])
 @jwt_required()
-@cache.cached(timeout=60)
+@cache.cached(timeout=15)
 def get_all_assigned_treks():
     if get_jwt().get("role") != "staff":
         return jsonify({
@@ -365,7 +365,6 @@ def get_treks_by_status(status):
 #check done
 @app.route("/api/staff/bookings/<int:trek_id>",methods=["GET"])
 @jwt_required()
-@cache.cached(timeout=30)
 def get_all_bookings_for_a_trek(trek_id):
     if get_jwt().get("role") != "staff":
         return jsonify({
@@ -463,4 +462,53 @@ def cancel_booking():
 
     return jsonify({
         "msg":"booking cancelled with success"
+    }),200
+
+
+@app.route("/api/staff/payment-done",methods=["PATCH"])
+@jwt_required()
+def mark_payment_done():
+    if get_jwt().get("role") != "staff":
+        return jsonify({
+            "msg":"staff access required"
+        }),403
+    
+    data = request.get_json() or {}
+    raw_booking_id = data.get("booking_id")
+
+    if raw_booking_id is None:
+        return jsonify({
+            "msg": "booking_id field is required"
+        }),400
+    
+    try:
+        booking_id = int(raw_booking_id)
+    except (ValueError, TypeError):
+        return jsonify({
+            "msg": "booking_id must be a valid integer"
+        }),400
+
+    booking = Bookings.query.filter_by(id=booking_id).first()
+    if not booking:
+        return jsonify({
+            "msg": "booking not found"
+        }),404
+
+    if booking.payment_status != "pending":
+        return jsonify({
+            "msg":"payment already done, cannot do again"
+        }),400
+    
+    booking.payment_status = "paid"
+
+    try:
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
+        return jsonify({
+            "msg": "an unexpected error occurred."
+        }),500
+
+    return jsonify({
+        "msg":"payment done with success"
     }),200
