@@ -1,38 +1,83 @@
-# front-end
+# Frontend Setup
 
-This template should help get you started developing with Vue 3 in Vite.
+Vue 3 frontend for the Trekking Management Application.
 
-## Recommended IDE Setup
+---
 
-[VS Code](https://code.visualstudio.com/) + [Vue (Official)](https://marketplace.visualstudio.com/items?itemName=Vue.volar) (and disable Vetur).
+## Requirements
 
-## Recommended Browser Setup
+* Node.js v22+
+* npm
 
-- Chromium-based browsers (Chrome, Edge, Brave, etc.):
-  - [Vue.js devtools](https://chromewebstore.google.com/detail/vuejs-devtools/nhdogjmejiglipccpnnnanhbledajbpd)
-  - [Turn on Custom Object Formatter in Chrome DevTools](http://bit.ly/object-formatters)
-- Firefox:
-  - [Vue.js devtools](https://addons.mozilla.org/en-US/firefox/addon/vue-js-devtools/)
-  - [Turn on Custom Object Formatter in Firefox DevTools](https://fxdx.dev/firefox-devtools-custom-object-formatters/)
+Recommended version:
 
-## Customize configuration
+```bash
+node --version
+```
 
-See [Vite Configuration Reference](https://vite.dev/config/).
+```text
+v22.19.0
+```
 
-## Project Setup
+---
 
-```sh
+## Installation
+
+Install dependencies:
+
+```bash
 npm install
 ```
 
-### Compile and Hot-Reload for Development
+---
 
-```sh
+## Running Development Server
+
+Start Vite:
+
+```bash
 npm run dev
 ```
 
-### Compile and Minify for Production
+Frontend URL:
 
-```sh
-npm run build
+```text
+http://localhost:5173
 ```
+
+---
+
+## Backend Requirement
+
+The frontend expects the Flask backend to be running on:
+
+```text
+http://localhost:5001
+```
+
+Ensure the backend is started before using the application.
+
+---
+
+## Features
+
+* Authentication
+* Admin Dashboard
+* Staff Dashboard
+* Trek Booking
+* Trek Search & Filtering
+* Booking History
+* Reports & Analytics
+* Responsive Bootstrap UI
+
+---
+
+## Development Stack
+
+* Vue 3
+* Vite
+* Vue Router
+* Pinia
+* Axios
+* Bootstrap
+* Chart.js
