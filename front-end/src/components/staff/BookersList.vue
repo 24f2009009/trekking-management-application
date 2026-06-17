@@ -42,7 +42,7 @@
                                 Pay: {{ booker.payment_status }}
                             </span>
                             
-                            <button v-if="booker.payment_status == 'pending'" 
+                            <button v-if="booker.payment_status == 'pending' && booker.booking_status == 'booked'"
                             @click="confirmPayment(booker.booking_id)" 
                             class="btn btn-sm btn-outline-success rounded-pill px-3 py-1 me-1 fw-bold cancel-btn">
                                 Payment Done

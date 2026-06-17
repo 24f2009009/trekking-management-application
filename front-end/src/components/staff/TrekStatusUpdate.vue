@@ -72,7 +72,7 @@
                             <div class="d-flex flex-wrap justify-content-between align-items-center pt-2 border-top gap-2">
                                 
                                 <div class="d-flex gap-2">
-                                    <button @click="openBookersList(trek.trek_id)" 
+                                    <button @click="openBookersList(trek.trek_id)" v-if="!['pending','approved'].includes(trek.status)" 
                                             class="btn btn-sm btn-outline-secondary fw-bold rounded-pill px-3">
                                         👥 Bookers
                                     </button>

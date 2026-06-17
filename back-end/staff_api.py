@@ -19,6 +19,12 @@ def get_staff_home_data():
             "msg":"staff access required"
         }),403
     
+    staff = Users.query.filter_by(id=int(get_jwt_identity()),role="staff",status="active").first()
+    if not staff:
+        return jsonify({
+            "msg":"staff not found"
+        }),404
+    
     total_active_trekkers = Users.query.filter_by(
         role="trekker",
         status="active"
@@ -45,7 +51,7 @@ def staff_login():
             "msg": "both email and password are required"
         }),400
 
-    staff = Users.query.filter_by(email=email, role="staff").first()
+    staff = Users.query.filter_by(email=email, role="staff",status="active").first()
 
     if not staff or not check_password_hash(staff.password, password):
         return jsonify({
@@ -76,6 +82,12 @@ def get_all_assigned_treks():
         return jsonify({
             "msg":"staff access required"
         }),403
+    
+    staff = Users.query.filter_by(id=int(get_jwt_identity()),role="staff",status="active").first()
+    if not staff:
+        return jsonify({
+            "msg":"staff not found"
+        }),404
 
     assigned_treks = AssignedTreks.query.filter_by(staff_id=int(get_jwt_identity())).all()
     if not assigned_treks:
@@ -112,6 +124,12 @@ def plan_treks():
         return jsonify({
             "msg":"staff role required"
         }),403
+    
+    staff = Users.query.filter_by(id=int(get_jwt_identity()),role="staff",status="active").first()
+    if not staff:
+        return jsonify({
+            "msg":"staff not found"
+        }),404
 
     data = request.get_json() or {}
     route_id = data.get("route_id")
@@ -203,6 +221,12 @@ def update_status_of_trek():
             "msg":"staff access required"
         }),403
     
+    staff = Users.query.filter_by(id=int(get_jwt_identity()),role="staff",status="active").first()
+    if not staff:
+        return jsonify({
+            "msg":"staff not found"
+        }),404
+    
     data = request.get_json() or {}
     trek_id = data.get("trek_id")
 
@@ -265,7 +289,7 @@ def update_status_of_trek():
                 
             trek.status = "completed"
             for booking in trek.bookings:
-                booking.status = "completed"
+                booking.status = "completed" if booking.status != "cancelled" else booking.status
                 
                 notif = Notifications(
                     recipient_id=booking.user_id,
@@ -317,6 +341,12 @@ def get_treks_by_status(status):
             "msg":"staff access required"
         }),403
     
+    staff = Users.query.filter_by(id=int(get_jwt_identity()),role="staff",status="active").first()
+    if not staff:
+        return jsonify({
+            "msg":"staff not found"
+        }),404
+    
     clean_status = status.strip()
     valid_statuses = {"pending", "approved", "opened", "closed", "completed", "started", "all"}
     if clean_status not in valid_statuses:
@@ -340,7 +370,7 @@ def get_treks_by_status(status):
     data = []
     for trek in treks:
         route = trek.route
-        total_bookings = len(trek.bookings)
+        total_bookings = trek.max_slots - trek.available_slots
         data.append({
             "trek_id":trek.id,
             "name":route.name,
@@ -370,6 +400,12 @@ def get_all_bookings_for_a_trek(trek_id):
         return jsonify({
             "msg":"staff access required"
         }),403
+    
+    staff = Users.query.filter_by(id=int(get_jwt_identity()),role="staff",status="active").first()
+    if not staff:
+        return jsonify({
+            "msg":"staff not found"
+        }),404
     
     trek_exists = Treks.query.filter_by(id=trek_id).first()
     if not trek_exists:
@@ -410,6 +446,12 @@ def cancel_booking():
         return jsonify({
             "msg":"staff access required"
         }),403
+    
+    staff = Users.query.filter_by(id=int(get_jwt_identity()),role="staff",status="active").first()
+    if not staff:
+        return jsonify({
+            "msg":"staff not found"
+        }),404
     
     data = request.get_json() or {}
     raw_booking_id = data.get("booking_id")
@@ -472,6 +514,12 @@ def mark_payment_done():
         return jsonify({
             "msg":"staff access required"
         }),403
+    
+    staff = Users.query.filter_by(id=int(get_jwt_identity()),role="staff",status="active").first()
+    if not staff:
+        return jsonify({
+            "msg":"staff not found"
+        }),404
     
     data = request.get_json() or {}
     raw_booking_id = data.get("booking_id")

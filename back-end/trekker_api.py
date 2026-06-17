@@ -18,6 +18,10 @@ def get_some_trekker_data():
             "msg":"trekker access required"
         }),403
     
+    trekker = Users.query.filter_by(id=int(get_jwt_identity()),role="trekker",status="active").first()
+    if not trekker:
+        return jsonify({"msg":"trekker not found"}),404
+    
     return jsonify({
         "msg":"trekker page live"
     }),200
@@ -74,9 +78,12 @@ def update_trekker_details():
             "msg":"role trekker required"
         }),403
 
+    trekker = Users.query.filter_by(id=int(get_jwt_identity()),role="trekker",status="active").first()
+    if not trekker:
+        return jsonify({"msg":"trekker not found"}),404
 
     data = request.get_json() or {}
-    trekker_id = int(get_jwt_identity())
+    trekker_id = trekker.id
 
     trekker = Users.query.filter_by(id=trekker_id, role="trekker").first()
     if not trekker:
@@ -142,7 +149,7 @@ def trekker_login():
         }), 400
 
 
-    trekker = Users.query.filter_by(email=email, role="trekker").first()
+    trekker = Users.query.filter_by(email=email, role="trekker",status="active").first()
     
     if not trekker or not check_password_hash(trekker.password, password):
         return jsonify({
@@ -172,6 +179,10 @@ def get_all_available_routes():
         return jsonify({
             "msg":"trekker access required"
         }),403
+    
+    trekker = Users.query.filter_by(id=int(get_jwt_identity()),role="trekker",status="active").first()
+    if not trekker:
+        return jsonify({"msg":"trekker not found"}),404
     
     routes = TrekRoutes.query.filter_by(status="active").all()
     if not routes:
@@ -206,6 +217,10 @@ def get_all_available_treks(id):
             "msg":"trekker access required"
         }),403
     
+    trekker = Users.query.filter_by(id=int(get_jwt_identity()),role="trekker",status="active").first()
+    if not trekker:
+        return jsonify({"msg":"trekker not found"}),404
+
     treks = Treks.query.filter_by(route_id=id, status="opened").all()
     if not treks:
         return jsonify({
@@ -238,6 +253,10 @@ def make_a_booking():
             "msg":"trekker access required"
         }),403
     
+    trekker = Users.query.filter_by(id=int(get_jwt_identity()),role="trekker",status="active").first()
+    if not trekker:
+        return jsonify({"msg":"trekker not found"}),404
+
     data = request.get_json() or {}
     raw_trek_id = data.get("trek_id")
     payment_status = data.get("payment_status")
@@ -319,6 +338,10 @@ def get_all_bookings_by_status(status):
             "msg":"trekker access required"
         }),403
     
+    trekker = Users.query.filter_by(id=int(get_jwt_identity()),role="trekker",status="active").first()
+    if not trekker:
+        return jsonify({"msg":"trekker not found"}),404
+    
     clean_status = status.strip()
     if clean_status not in ["booked", "completed", "cancelled"]:
         return jsonify({
@@ -326,7 +349,7 @@ def get_all_bookings_by_status(status):
         }), 400
         
     bookings = Bookings.query.filter_by(user_id=int(get_jwt_identity()),
-                                        status=clean_status).all()
+                                        status=clean_status).order_by(Bookings.booking_date.desc()).all()
     
     if not bookings:
         return jsonify({
@@ -370,8 +393,12 @@ def get_report():
         return jsonify({
             "msg":"trekker access required"
         }),403
+    
+    trekker = Users.query.filter_by(id=int(get_jwt_identity()),role="trekker",status="active").first()
+    if not trekker:
+        return jsonify({"msg":"trekker not found"}),404
 
-    user_id = int(get_jwt_identity())
+    user_id = trekker.id
     from tasks import export_booking_data
 
     try:
