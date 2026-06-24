@@ -3,7 +3,6 @@ from flask_jwt_extended import create_access_token,get_jwt,get_jwt_identity,jwt_
 from app import app,cache
 from flask import request
 from models import db,Users,Treks,TrekRoutes,Notifications,Bookings,AssignedTreks
-from models import db
 from werkzeug.security import check_password_hash,generate_password_hash
 from sqlalchemy import func
 from datetime import UTC
@@ -39,7 +38,7 @@ def admin_home():
 # check done
 @app.route("/api/admin/login",methods=["POST"])
 def admin_login():
-    data = request.get_json()
+    data = request.get_json() or {}
     email = data.get("email")
     password = data.get("password")
 
@@ -79,7 +78,7 @@ def add_staff():
             "msg":"admin access required"
         }),403
     
-    data = request.get_json()
+    data = request.get_json() or {}
     name = data.get("name")
     email = data.get("email")
     phone = data.get("phone")
@@ -182,11 +181,11 @@ def update_staff_details():
     except:
         db.session.rollback()
         return jsonify({
-            "message": "An unexpected error occurred during update."
+            "msg": "An unexpected error occurred during update."
         }), 500
     
     return jsonify({
-        "message":"staff updated with success"
+        "msg":"staff updated with success"
     }),200
 
 
@@ -199,7 +198,7 @@ def add_trek_route():
             "msg":"admin access required"
         }),403
     
-    data = request.get_json()
+    data = request.get_json() or {}
     name = data.get("name")
     location = data.get("location")
     total_hours = data.get("total_hours")
@@ -338,7 +337,7 @@ def assign_treks():
             "msg":"admin access required"
         }),403
     
-    data = request.get_json()
+    data = request.get_json() or {}
     staff_id = data.get("staff_id")
     route_id = data.get("route_id")
     
@@ -560,7 +559,7 @@ def make_edit_to_the_trek():
             "msg":"admin access required"
         }),403
     
-    data = request.get_json()
+    data = request.get_json() or {}
     trek_id = data.get("trek_id")
     status = data.get("status")
 
@@ -606,8 +605,7 @@ def make_edit_to_the_trek():
             "msg":"status is required"
         }),400
 
-    # check if i even need this
-    if clean_status == "closed":
+    if clean_status == "closed" and trek.status not in ["started","completed","closed"]:
         admin_id = int(get_jwt_identity())
         
         for booking in trek.bookings:

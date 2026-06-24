@@ -30,7 +30,7 @@ export const useStaffStore = defineStore("staffAuth", () => {
         );
 
         if(shouldLogout){
-            console.log("token expired login again !!");
+            alert("token expired, login again!!");
             logout();
         }
     }

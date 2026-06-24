@@ -31,7 +31,7 @@ export const useTrekkerStore = defineStore("trekker_auth",() => {
         );
 
         if (shouldLogout){
-            console.log("token has expired login again");
+            alert("token expired, login again!!");
             logout();
         }
     }

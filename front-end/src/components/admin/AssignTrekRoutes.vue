@@ -85,11 +85,8 @@
 <script setup>
     import { ref,onMounted } from 'vue';
     import axios from 'axios';
-    import { useRouter } from 'vue-router';
     import AssignStaff from './AssignStaff.vue';
     import { useAdminStore } from '@/stores/adminStore.js';
-
-    const router = useRouter();
     
     let form = ref({
         staff_id:null,
@@ -128,7 +125,7 @@
             const res = await axios.post("http://localhost:5001/api/admin/assign-treks",form.value,{
                 headers:{Authorization:`Bearer ${token}`}
             });
-            console.log(res.data.message);
+            console.log(res.data.msg);
             closePanel();
             fetchRoutes();
         }
@@ -148,7 +145,7 @@
                 headers:{Authorization:`Bearer ${token}`}
             });
             routes.value = res.data.data;
-            console.log(res.data.message);
+            console.log(res.data.msg);
         }
         catch(e){
             const errorMessage = e.response?.data?.msg || "";
@@ -175,10 +172,12 @@
     transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
 }
 
+/* this does not do anything, fix this */
 .detail-panel {
     animation: slideInRight 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
 }
 
+/* this does nothing as well, fix this */
 @keyframes slideInRight {
     from { opacity: 0; transform: translateX(20px); }
     to { opacity: 1; transform: translateX(0); }
@@ -195,6 +194,7 @@
 .line-clamp {
     display: -webkit-box;
     -webkit-line-clamp: 2;
+    line-clamp: 2;
     -webkit-box-orient: vertical;  
     overflow: hidden;
 }

@@ -20,7 +20,7 @@
                     </div>
 
                     <span class="me-4 fw-medium text-muted">
-                        Hello, {{ trekkerStore.userName || 'Explorer' }}
+                        Hello, Explorer
                     </span>
                     
                     <button class="btn btn-outline-danger rounded-pill px-4 fw-bold" @click="trekkerStore.logout()">Logout</button>

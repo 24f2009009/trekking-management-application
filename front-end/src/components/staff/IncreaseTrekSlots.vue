@@ -9,16 +9,9 @@
             
             <div class="mb-4">
                 <label for="slots" class="form-label fw-bold text-dark small">Additional Slots to Add</label>
-                
-                <div class="input-group input-group-lg shadow-none">
-                    <span class="input-group-text bg-light border-0 text-success ps-3 pe-2">
-                        ⊕
-                    </span>
-                    <input type="number" id="slots" 
-                           class="form-control rounded-end-3 bg-light border-0 ps-2" 
-                           v-model.number="slots" min="1" placeholder="e.g. 5" required>
-                </div>
-                
+                <input type="number" id="slots" 
+                           class="form-control form-control-lg rounded-end-3 bg-light border-0 ps-2" 
+                           v-model.number="slots" min="1" placeholder="e.g. 5" required>        
                 <div class="form-text mt-2 small text-muted">
                     Enter the number of <strong>new</strong> slots to add to the existing capacity.
                 </div>
@@ -71,22 +64,6 @@
 </script>
 
 <style scoped>
-.input-group:focus-within .input-group-text,
-.input-group:focus-within .form-control {
-    background-color: #fff !important;
-    border-top: 2px solid #198754 !important;
-    border-bottom: 2px solid #198754 !important;
-}
-
-.input-group:focus-within .input-group-text {
-    border-left: 2px solid #198754 !important;
-}
-
-.input-group:focus-within .form-control {
-    border-right: 2px solid #198754 !important;
-    box-shadow: none;
-}
-
 .fade-in {
     animation: fadeIn 0.3s ease-in;
 }

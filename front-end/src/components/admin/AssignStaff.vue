@@ -79,7 +79,7 @@
                 headers:{Authorization:`Bearer ${token}`}
             });
             staffs.value = res.data.data;
-            console.log(res.data.message);
+            console.log(res.data.msg);
         }
         catch(e){
             const errorMessage = e.response?.data?.msg || "";
@@ -96,7 +96,6 @@
 </script>
 
 <style scoped>
-/* Scrollable internal area so the panel itself doesn't grow infinitely */
 .max-height-scroll {
     max-height: 60vh;
     overflow-y: auto;

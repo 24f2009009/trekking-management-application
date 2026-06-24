@@ -16,22 +16,16 @@
             
             <div class="mb-4">
                 <label for="max_slots" class="form-label fw-bold text-dark small">Maximum Slots Available</label>
-                <div class="input-group input-group-lg shadow-none">
-                    <span class="input-group-text bg-light border-0 text-muted ps-3 pe-2">👥</span>
-                    <input type="number" id="max_slots" 
-                           class="form-control rounded-end-3 bg-light border-0 ps-2" 
+                <input type="number" id="max_slots" 
+                           class="form-control form-control-lg rounded-end-3 bg-light border-0 ps-2" 
                            placeholder="e.g. 15" v-model.number="form.max_slots" min="1" required>
-                </div>
             </div>
             
             <div class="mb-5">
                 <label for="total_cost" class="form-label fw-bold text-dark small">Total Cost (Per Trekker)</label>
-                <div class="input-group input-group-lg shadow-none">
-                    <span class="input-group-text bg-light border-0 text-success fw-bold ps-4 pe-2">₹</span>
-                    <input type="number" id="total_cost" 
-                           class="form-control rounded-end-3 bg-light border-0 ps-1" 
+                <input type="number" id="total_cost" 
+                           class="form-control form-control-lg rounded-end-3 bg-light border-0 ps-1" 
                            placeholder="0.00" v-model.number="form.total_cost" min="0" required>
-                </div>
             </div>
             
             <button type="submit" class="btn btn-success w-100 rounded-pill py-3 fw-bold shadow-sm d-flex justify-content-center align-items-center gap-2">
@@ -45,7 +39,6 @@
 <script setup>
     import { ref } from 'vue';
     import axios from 'axios';
-    import { useRouter } from 'vue-router';
     import { useStaffStore } from '@/stores/staffStore';
 
     const props = defineProps({
@@ -53,8 +46,6 @@
     })
 
     const emit = defineEmits(['trek-planned']);
-
-    const router = useRouter();
 
     let form = ref({
         start_date:"",
@@ -76,7 +67,7 @@
             const res = await axios.post("http://localhost:5001/api/staff/treks",payload,{
                 headers:{Authorization:`Bearer ${token}`}
             })
-            console.log(res.data.msg);
+            alert(res.data.msg);
             emit('trek-planned');
 
             form.value.start_date = "";

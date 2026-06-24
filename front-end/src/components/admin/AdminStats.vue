@@ -240,7 +240,7 @@ onMounted(async () => {
     }
 
   } catch (e) {
-        errorMessage = e.response?.data?.msg || "";
+        errorMessage.value = e.response?.data?.msg || "";
 
         adminStore.handleAuthError(errorMessage);
 

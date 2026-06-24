@@ -70,7 +70,7 @@
                     headers:{Authorization:`Bearer ${token}`}
                 }
             )
-            console.log(res.data.message);
+            alert(res.data.msg)
             router.replace("/admin");
 
         }

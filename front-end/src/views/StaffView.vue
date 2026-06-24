@@ -1,12 +1,10 @@
 <template>
     <div class="staff-view-wrapper container-fluid px-3 px-md-5 py-5 fade-in">
         
-        <!-- Logged In: Show Dashboard -->
         <div v-if="staffStore.isStaffLoggedIn" class="view-transition">
             <StaffDash></StaffDash>
         </div>
 
-        <!-- Logged Out: Show Login Screen (Centered) -->
         <div v-else class="view-transition d-flex justify-content-center align-items-center min-vh-75">
             <div class="w-100" style="max-width: 500px;">
                 <StaffLogin></StaffLogin>

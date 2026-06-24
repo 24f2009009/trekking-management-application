@@ -15,25 +15,25 @@
                     
                     <div class="col-md-6">
                         <label for="name" class="form-label fw-bold text-dark small">Route Name</label>
-                        <input type="text" id="name" class="form-control rounded-end-3 bg-light border-0 ps-2" 
+                        <input type="text" id="name" class="form-control rounded-end-3 bg-light border-0 ps-2 custom-select-focus"  
                                    placeholder="e.g. Everest Base Camp" v-model="form.name" required>
                     </div>
 
                     <div class="col-md-6">
                         <label for="location" class="form-label fw-bold text-dark small">Location</label>
-                        <input type="text" id="location" class="form-control rounded-end-3 bg-light border-0 ps-2" 
+                        <input type="text" id="location" class="form-control rounded-end-3 bg-light border-0 ps-2 custom-select-focus" 
                                    placeholder="e.g. Nepal, Himalayas" v-model="form.location" required>
                     </div>
 
                     <div class="col-md-4">
                         <label for="total_hours" class="form-label fw-bold text-dark small">Duration (Hours)</label>
-                        <input type="number" id="total_hours" class="form-control rounded-end-3 bg-light border-0 ps-2" 
+                        <input type="number" id="total_hours" class="form-control rounded-end-3 bg-light border-0 ps-2 custom-select-focus" 
                                    placeholder="e.g. 72" v-model.number="form.total_hours" min="1" required>
                     </div>
 
                     <div class="col-md-4">
                         <label for="total_kms" class="form-label fw-bold text-dark small">Distance (KMs)</label>
-                        <input type="number" id="total_kms" class="form-control rounded-end-3 bg-light border-0 ps-2" 
+                        <input type="number" id="total_kms" class="form-control rounded-end-3 bg-light border-0 ps-2 custom-select-focus" 
                                    placeholder="e.g. 130.5" step="0.1" v-model.number="form.total_kms" min="0.1" required>
                     </div>
 
@@ -94,7 +94,7 @@
                     Authorization:`Bearer ${token}`
                 }}
             )
-            console.log(res.data.message);
+            alert(res.data.msg);
             router.replace("/admin");
         }
         catch(e){
@@ -108,22 +108,6 @@
 </script>
 
 <style scoped>
-.input-group:focus-within .input-group-text,
-.input-group:focus-within .form-control {
-    background-color: #fff !important;
-    border-top: 2px solid #198754 !important;
-    border-bottom: 2px solid #198754 !important;
-}
-
-.input-group:focus-within .input-group-text {
-    border-left: 2px solid #198754 !important;
-}
-
-.input-group:focus-within .form-control {
-    border-right: 2px solid #198754 !important;
-    box-shadow: none;
-}
-
 .custom-select-focus:focus {
     background-color: #fff !important;
     border: 2px solid #198754 !important;

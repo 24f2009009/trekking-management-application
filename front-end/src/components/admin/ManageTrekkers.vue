@@ -91,10 +91,8 @@
 <script setup>
     import { ref,onMounted } from 'vue';
     import axios from 'axios';
-    import { useRouter } from 'vue-router';
     import { useAdminStore } from '@/stores/adminStore';
 
-    const router = useRouter();
     const allTrekkers = ref([]);
     const filteredTrekkers = ref([]);
     const filterKeys = ref({
@@ -160,7 +158,7 @@
                     headers:{Authorization:`Bearer ${token}`}
                 }
             );
-            console.log(res.data.message);
+            console.log(res.data.msg);
             fetchTrekkers();
         }
         catch(e){
@@ -181,7 +179,7 @@
             });
             allTrekkers.value = res.data.data;
             filteredTrekkers.value = res.data.data;
-            console.log(res.data.message);
+            console.log(res.data.msg);
         }   
         catch(e){
             const errorMessage = e.response?.data?.msg || "";

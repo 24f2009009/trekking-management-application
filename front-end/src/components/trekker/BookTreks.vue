@@ -76,14 +76,13 @@
 <script setup>
     import { ref,onMounted, watch } from 'vue';
     import axios from 'axios';
-    import { useRouter } from 'vue-router';
     import { useTrekkerStore } from '@/stores/trekkerStore';
-
-    const router = useRouter();
 
     const props = defineProps({
         route_id:Number
     })
+
+    const emit = defineEmits(["booking-done"]);
     
     const treks = ref([]);
     const toPay = ref(false);
@@ -121,8 +120,8 @@
                 {trek_id:trek_id.value,payment_status:payment_status.value},
                 {headers:{Authorization:`Bearer ${token}`}}
             )
-            console.log(res.data.msg);
-            router.replace("/trekker");
+            alert(res.data.msg);
+            emit("booking-done");
         }
         catch(e){
             const errorMessage = e.response?.data?.msg || "";

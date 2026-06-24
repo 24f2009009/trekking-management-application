@@ -34,7 +34,7 @@
                     <div class="d-flex justify-content-between align-items-end pt-2 border-top">
                         <div>
                             <p class="text-muted small mb-1" style="font-size: 0.7rem;">BOOKED ON</p>
-                            <p class="fw-bold small mb-0">{{ booker.booking_date }}</p>
+                            <p class="fw-bold small mb-0">{{ formatDate(booker.booking_date) }}</p>
                         </div>
                         
                         <div class="text-end">
@@ -67,10 +67,7 @@
 <script setup>
     import { ref,onMounted } from 'vue';
     import axios from 'axios';
-    import { useRouter } from 'vue-router';
     import { useStaffStore } from '@/stores/staffStore';
-
-    const router = useRouter();
 
     const props = defineProps({
         trek_id:Number,
@@ -98,6 +95,14 @@
         return 'bg-light text-dark border';
     }
 
+    const formatDate = (dateStr) => {
+        return new Date().toLocaleString("en-In",{
+            timeZone:"Asia/Kolkata",
+            dateStyle:"medium",
+            timeStyle:"short"
+        })
+    }
+
     async function confirmPayment(id){
         if(!confirm("Are you sure you want to mark payment done?")) return;
 
@@ -106,7 +111,7 @@
             const res = await axios.patch("http://localhost:5001/api/staff/payment-done", { booking_id: id }, {
                 headers: { Authorization: `Bearer ${token}` }
             });
-            console.log(res.data.msg);
+            alert(res.data.msg);
             fetchBookers();
         }
         catch(e) {
@@ -124,7 +129,7 @@
             const res = await axios.patch("http://localhost:5001/api/staff/cancel-booking", { booking_id: id }, {
                 headers: { Authorization: `Bearer ${token}` }
             });
-            console.log(res.data.msg);
+            alert(res.data.msg);
             
             fetchBookers();
         }

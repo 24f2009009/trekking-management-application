@@ -1,5 +1,5 @@
 <template>
-    <div class="row align-items-start">
+    <div class="row align-items-start fade-in">
         <div :class="toBookTrek ? 'col-lg-7' : 'col-12'" class="transition-col mb-4">
             
             <div class="card border-0 green-shadow rounded-4">
@@ -39,7 +39,7 @@
                                     </p>
                                     
                                     <div class="d-flex gap-2 mb-2">
-                                        <span class="badge text-bg-success">{{ route.difficulty }}</span>
+                                        <span class="badge text-bg-success" :class="difficultyBadge(route.difficulty)">{{ route.difficulty }}</span>
                                         <span class="badge bg-light text-dark border">{{ route.total_hours }} hrs</span>
                                         <span class="badge bg-light text-dark border">{{ route.total_kms }} km</span>
                                     </div>
@@ -76,7 +76,7 @@
                 </div>
                 
                 <div class="card-body p-4">
-                    <BookTreks :route_id="route_id" :key="route_id"></BookTreks>
+                    <BookTreks :route_id="route_id" :key="route_id" @booking-done="closePanel"></BookTreks>
                 </div>
 
             </div>
@@ -133,6 +133,15 @@
     function closePanel() {
         toBookTrek.value = false;
         route_id.value = null;
+    }
+
+    function difficultyBadge(diff) {
+        if(!diff) return 'text-bg-secondary';
+        const d = diff.toLowerCase();
+        if (d.includes('easy')) return 'text-bg-success';
+        if (d.includes('moderate')) return 'text-bg-warning';
+        if (d.includes('hard') || d.includes('difficult')) return 'text-bg-danger';
+        return 'text-bg-primary';
     }
 
     const trekkerStore = useTrekkerStore();
@@ -195,5 +204,14 @@
 }
 .route-item:hover {
     background-color: #f8f9fa; 
+}
+
+.fade-in {
+    animation: fadeIn 0.4s ease-in-out;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
 }
 </style>

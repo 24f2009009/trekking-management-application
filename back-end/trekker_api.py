@@ -1,9 +1,7 @@
-from flask import jsonify
+from flask import jsonify,request
 from flask_jwt_extended import create_access_token,get_jwt,get_jwt_identity,jwt_required
 from app import app,cache
-from flask import request
 from models import db,Users,Treks,TrekRoutes,Notifications,Bookings
-from models import db
 from werkzeug.security import check_password_hash,generate_password_hash
 from datetime import UTC
 
@@ -84,12 +82,6 @@ def update_trekker_details():
 
     data = request.get_json() or {}
     trekker_id = trekker.id
-
-    trekker = Users.query.filter_by(id=trekker_id, role="trekker").first()
-    if not trekker:
-        return jsonify({
-            "msg": "trekker not found"
-        }),404
     
     email = data.get("email")
     name = data.get("name")
@@ -221,7 +213,7 @@ def get_all_available_treks(id):
     if not trekker:
         return jsonify({"msg":"trekker not found"}),404
 
-    treks = Treks.query.filter_by(route_id=id, status="opened").all()
+    treks = Treks.query.filter_by(route_id=id, status="opened").filter(Treks.available_slots > 0).all()
     if not treks:
         return jsonify({
             "msg": "no open treks found"
@@ -299,7 +291,7 @@ def make_a_booking():
     
     clean_payment_status = "pending"
     if payment_status:
-        if payment_status.strip() in ["pending", "paid", "refunded"]:
+        if payment_status.strip() in ["pending", "paid"]:
             clean_payment_status = payment_status.strip()
         else:
             return jsonify({

@@ -139,7 +139,7 @@
                 headers:{Authorization:`Bearer ${token}`}
             });
             data.value = res.data.data;
-            console.log(res.data.message);
+            console.log(res.data.msg);
         }
         catch(e){
             const errorMessage = e.response?.data?.msg || "";

@@ -63,7 +63,7 @@
             </div>
             
             <div class="mt-5 pt-4 text-muted small">
-                &copy; {{ new Date().getFullYear() }} Trekker Management System. All rights reserved.
+                ©{{ new Date().getFullYear() }} Trekker Management System. All rights reserved.
             </div>
 
         </div>

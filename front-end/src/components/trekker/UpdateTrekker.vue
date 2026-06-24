@@ -15,19 +15,28 @@
                         <div class="mb-4">
                             <label for="email" class="form-label fw-bold text-dark small">Email Address</label>
                             <input type="email" id="email" class="form-control form-control-lg rounded-3 bg-light border-0" 
-                                   placeholder="trekker@example.com" v-model="form.email">
+                                   placeholder="e.g. trekker@example.com" v-model="form.email">
+                            <div class="form-text mt-2 small text-muted">
+                                Only fill this out if you wish to change your email.
+                            </div>
                         </div>
                         
                         <div class="mb-4">
                             <label for="name" class="form-label fw-bold text-dark small">Full Name</label>
                             <input type="text" id="name" class="form-control form-control-lg rounded-3 bg-light border-0" 
-                                   placeholder="John Doe" v-model="form.name">
+                                   placeholder="e.g. Amit Jain" v-model="form.name">
+                            <div class="form-text mt-2 small text-muted">
+                                Only fill this out if you wish to change your name.
+                            </div>
                         </div>
                         
                         <div class="mb-4">
                             <label for="phone" class="form-label fw-bold text-dark small">Phone Number</label>
                             <input type="text" id="phone" class="form-control form-control-lg rounded-3 bg-light border-0" 
-                                   placeholder="+91 999-999-9990" v-model="form.phone">
+                                   placeholder="e.g. +91 999-999-9990" v-model="form.phone">
+                            <div class="form-text mt-2 small text-muted">
+                                Only fill this out if you wish to change your phone number.
+                            </div>
                         </div>
                         
                         <div class="mb-5">
@@ -53,10 +62,7 @@
 <script setup>
     import { ref } from 'vue';
     import axios from 'axios';
-    import { useRouter } from 'vue-router';
     import { useTrekkerStore } from '@/stores/trekkerStore';
-
-    const router = useRouter();
     
     let form = ref({
         email:"",
@@ -73,8 +79,11 @@
             const res = await axios.patch("http://localhost:5001/api/trekker",form.value,{
                 headers:{Authorization:`Bearer ${token}`}
             });
-            console.log(res.data.msg);
-            router.replace("/trekker");
+            alert(res.data.msg);
+            form.value.email = "";
+            form.value.name = "";
+            form.value.phone = "";
+            form.value.password = "";
         }
         catch(e){
             const errorMessage = e.response?.data?.msg || "";

@@ -32,7 +32,7 @@ export const useAdminStore = defineStore('adminAuth', () => {
         );
 
         if (shouldLogout){
-            console.log("token expired login again !!");
+            alert("token expired, login again!!");
             logout();
         }
     }

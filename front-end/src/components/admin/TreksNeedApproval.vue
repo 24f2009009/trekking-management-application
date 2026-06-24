@@ -171,7 +171,7 @@
                 headers:{ Authorization: `Bearer ${token}` }
             });
             treks.value = res.data.data;
-            console.log(res.data.message);
+            console.log(res.data.msg);
         }
         catch(e) {
             const errorMessage = e.response?.data?.msg || "";
@@ -188,7 +188,7 @@
             const res = await axios.patch("http://localhost:5001/api/admin/treks", { trek_id: id, status: status }, {
                 headers:{ Authorization: `Bearer ${token}` }
             });
-            console.log(res.data.message);
+            console.log(res.data.msg);
             fetchTreksNeedApproval();
             if (trek_id.value === id) closePanel();
         }
@@ -212,10 +212,12 @@
     transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
 }
 
+/* does nothing for now */
 .detail-panel {
     animation: slideInRight 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
 }
 
+/* does nothing for now */
 @keyframes slideInRight {
     from { opacity: 0; transform: translateX(20px); }
     to { opacity: 1; transform: translateX(0); }

@@ -47,7 +47,7 @@
         try{
             const res = await axios.post("http://localhost:5001/api/admin/login",form.value)
             const data = res.data;
-            console.log(data.message);
+            console.log(data.msg);
             
             adminStore.login(data.token);
         }

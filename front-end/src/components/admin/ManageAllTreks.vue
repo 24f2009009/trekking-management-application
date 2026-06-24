@@ -99,7 +99,7 @@
                                 
                                 <div class="d-flex gap-2 align-self-start align-self-xl-end">
                                     
-                                    <button v-if="['pending', 'approved', 'opened'].includes(trek.status)" 
+                                    <button v-if="['approved', 'opened'].includes(trek.status)" 
                                             @click="commitEdit('closed', trek.trek_id)" 
                                             class="btn btn-sm btn-outline-danger rounded-pill px-3 fw-bold shadow-sm">
                                         Force Close
@@ -211,7 +211,6 @@
     function statusBadgeClass(status) {
         if (!status) return 'bg-secondary';
         const s = status.toLowerCase();
-        if (s === 'pending') return 'text-bg-warning';
         if (s === 'approved') return 'text-bg-info';
         if (s === 'opened') return 'text-bg-primary';
         if (s === 'started') return 'text-bg-success';

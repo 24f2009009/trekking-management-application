@@ -39,7 +39,7 @@
                     <div class="d-flex justify-content-between align-items-end pt-2 border-top">
                         <div>
                             <p class="text-muted small mb-1" style="font-size: 0.7rem;">BOOKING PLACED</p>
-                            <p class="fw-bold small mb-0">{{ booking.booking_date }}</p>
+                            <p class="fw-bold small mb-0">{{ formatDate(booking.booking_date) }}</p>
                         </div>
                         
                         <div class="text-end">
@@ -86,6 +86,14 @@
         return 'bg-light text-dark border';
     }
 
+    const formatDate = (date) => {
+        return new Date(date).toLocaleString("en-IN",{
+            timeZone:"Asia/Kolkata",
+            dateStyle:"medium",
+            timeStyle:"short"
+        });
+    };
+
     const adminStore = useAdminStore();
     
     async function fetchBookings(){
@@ -95,7 +103,7 @@
                 headers:{Authorization:`Bearer ${token}`}
             });
             bookings.value = res.data.data;
-            console.log(res.data.message);
+            console.log(res.data.msg);
         }
         catch(e){
             const errorMessage = e.response?.data?.msg || "";

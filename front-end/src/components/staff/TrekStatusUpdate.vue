@@ -14,7 +14,7 @@
                     </span>
                 </div>
 
-                <div class="bg-light p-3 border-bottom border-top d-flex gap-2 overflow-x-auto filter-bar">
+                <div class="bg-light p-3 border-bottom border-top d-flex gap-2 overflow-x-auto">
                     <button v-for="tab in availableTabs" :key="tab"
                             @click="switchTab(tab)"
                             class="btn btn-sm rounded-pill fw-bold px-4 text-nowrap transition-btn"
@@ -248,14 +248,6 @@
 </script>
 
 <style scoped>
-.filter-bar {
-    -ms-overflow-style: none;  
-    scrollbar-width: none;  
-}
-.filter-bar::-webkit-scrollbar { 
-    display: none; 
-}
-
 .transition-btn {
     transition: all 0.2s ease-in-out;
 }

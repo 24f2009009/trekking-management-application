@@ -1,9 +1,7 @@
-from flask import jsonify
+from flask import jsonify,request
 from flask_jwt_extended import create_access_token,get_jwt,get_jwt_identity,jwt_required
-from app import app,cache
-from flask import request
+from app import app,cache 
 from models import db,Users,Treks,TrekRoutes,Notifications,Bookings,AssignedTreks
-from models import db
 from werkzeug.security import check_password_hash
 from datetime import datetime,UTC,timedelta
 from dateutil.parser import isoparse
@@ -76,7 +74,6 @@ def staff_login():
 #check done
 @app.route("/api/staff/assigned-treks",methods=["GET"])
 @jwt_required()
-@cache.cached(timeout=15)
 def get_all_assigned_treks():
     if get_jwt().get("role") != "staff":
         return jsonify({
@@ -89,7 +86,7 @@ def get_all_assigned_treks():
             "msg":"staff not found"
         }),404
 
-    assigned_treks = AssignedTreks.query.filter_by(staff_id=int(get_jwt_identity())).all()
+    assigned_treks = staff.assignedtreks
     if not assigned_treks:
         return jsonify({
             "msg":"no treks assigned yet"
@@ -98,7 +95,6 @@ def get_all_assigned_treks():
     data = []
     for assigned_trek in assigned_treks:
         route = assigned_trek.route
-        assigned_to = len(route.assignedtreks)
         data.append({
             "route_id":route.id,
             "name":route.name,
@@ -106,8 +102,7 @@ def get_all_assigned_treks():
             "total_hours":route.total_hours,
             "total_kms":route.total_kms,
             "description":route.description,
-            "difficulty":route.difficulty,
-            "assigned_to":assigned_to
+            "difficulty":route.difficulty
         })
     
     return jsonify({
@@ -334,7 +329,6 @@ def update_status_of_trek():
 #check done
 @app.route("/api/staff/treks/<status>",methods=["GET"])
 @jwt_required()
-@cache.cached(timeout=15)
 def get_treks_by_status(status):
     if get_jwt().get("role") != "staff":
         return jsonify({

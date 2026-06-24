@@ -26,7 +26,7 @@
                             <div class="col-sm-7">
                                 <p class="text-muted small mb-2">📍 {{ booking.route_location }}</p>
                                 <div class="d-flex flex-wrap gap-2 mb-2">
-                                    <span class="badge bg-light text-dark border">{{ booking.route_difficulty }}</span>
+                                    <span class="badge text-light border" :class="difficultyBadge(booking.route_difficulty)">{{ booking.route_difficulty }}</span>
                                     <span class="badge bg-light text-dark border">{{ booking.route_total_hours }} hrs</span>
                                     <span class="badge bg-light text-dark border">{{ booking.route_total_kms }} km</span>
                                 </div>
@@ -101,6 +101,15 @@
         return 'bg-light text-dark border';
     }
 
+    function difficultyBadge(diff) {
+        if(!diff) return 'text-bg-secondary';
+        const d = diff.toLowerCase();
+        if (d.includes('easy')) return 'text-bg-success';
+        if (d.includes('moderate')) return 'text-bg-warning';
+        if (d.includes('hard') || d.includes('difficult')) return 'text-bg-danger';
+        return 'text-bg-primary';
+    }
+
     const formatDate = (dateStr) =>
         new Date(dateStr).toLocaleString("en-IN", {
             timeZone: "Asia/Kolkata",
@@ -145,6 +154,7 @@
 .line-clamp {
     display: -webkit-box;
     -webkit-line-clamp: 2;
+    line-clamp: 2;
     -webkit-box-orient: vertical;  
     overflow: hidden;
 }

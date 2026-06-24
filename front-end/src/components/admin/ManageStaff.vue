@@ -188,7 +188,7 @@
             });
             staffs.value = res.data.data;
             filteredStaffs.value = res.data.data;
-            console.log("staffs fetched with success");
+            console.log(res.data.msg);
         }
         catch(e){
             const errorMessage = e.response?.data?.msg || "";

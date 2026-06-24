@@ -77,7 +77,7 @@
             const res = await axios.patch("http://localhost:5001/api/admin/treks",form.value,{
                 headers:{Authorization:`Bearer ${token}`}
             });
-            console.log(res.data.message);
+            console.log(res.data.msg);
             emit("edit-complete");
         }
         catch(e){
@@ -91,22 +91,6 @@
 </script>
 
 <style scoped>
-.input-group:focus-within .input-group-text,
-.input-group:focus-within .form-control {
-    background-color: #fff !important;
-    border-top: 2px solid #198754 !important;
-    border-bottom: 2px solid #198754 !important;
-}
-
-.input-group:focus-within .input-group-text {
-    border-left: 2px solid #198754 !important;
-}
-
-.input-group:focus-within .form-control {
-    border-right: 2px solid #198754 !important;
-    box-shadow: none;
-}
-
 .custom-select-focus:focus {
     background-color: #fff !important;
     border: 2px solid #198754 !important;
